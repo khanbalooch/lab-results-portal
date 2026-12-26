@@ -10,7 +10,10 @@ export type AuditAction =
   | 'IMPORT_REJECTED'
   | 'VIEW_IMPORTS'
   | 'VIEW_REVIEW_LIST'
-  | 'CLOSE_REVIEW_ITEM';
+  | 'CLOSE_REVIEW_ITEM'
+  | 'VIEW_RESULTS'
+  | 'VIEW_RESULT'
+  | 'REVIEW_RESULT';
 
 export interface AuditEntry {
   userId: number | null;

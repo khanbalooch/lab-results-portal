@@ -223,8 +223,8 @@ function checkNhsNumber(input: string, fail: Fail): string | null {
     );
   }
   // Modulus 11, from the NHS Data Dictionary.
-  const sum = [...digits.slice(0, 9)].reduce(
-    (total, digit, i) => total + Number(digit) * (10 - i),
+  const sum = Array.from(digits.slice(0, 9), Number).reduce(
+    (total, digit, i) => total + digit * (10 - i),
     0,
   );
   const checkDigit = (11 - (sum % 11)) % 11; // 10 can never equal a digit

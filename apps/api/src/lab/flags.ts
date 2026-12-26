@@ -19,6 +19,7 @@ const rangeSchema = z.object({
 });
 export type ReferenceRange = z.infer<typeof rangeSchema>;
 export type ReferenceRanges = Map<string, ReferenceRange>;
+export const REFERENCE_RANGES = Symbol('REFERENCE_RANGES');
 
 /** Throws, and so stops the API from starting, if the file cannot be trusted. */
 export function loadReferenceRanges(path: string): ReferenceRanges {

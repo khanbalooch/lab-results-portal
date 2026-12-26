@@ -5,11 +5,15 @@ import { AuditService } from './audit/audit.service.js';
 import { AccessGuard } from './auth/access.guard.js';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthService } from './auth/auth.service.js';
+import { config } from './config.js';
 import { DbModule } from './db.js';
 import { ImportsController } from './imports/imports.controller.js';
 import { ImportsService } from './imports/imports.service.js';
 import { ReviewItemsController } from './imports/review-items.controller.js';
 import { ReviewItemsService } from './imports/review-items.service.js';
+import { loadReferenceRanges, REFERENCE_RANGES } from './lab/flags.js';
+import { ResultsController } from './results/results.controller.js';
+import { ResultsService } from './results/results.service.js';
 
 const MINUTE = 60_000;
 
@@ -30,12 +34,22 @@ const MINUTE = 60_000;
       { name: 'address', ttl: MINUTE, limit: 30 },
     ]),
   ],
-  controllers: [AuthController, ImportsController, ReviewItemsController],
+  controllers: [
+    AuthController,
+    ImportsController,
+    ResultsController,
+    ReviewItemsController,
+  ],
   providers: [
     AuditService,
     AuthService,
     ImportsService,
+    ResultsService,
     ReviewItemsService,
+    {
+      provide: REFERENCE_RANGES,
+      useFactory: () => loadReferenceRanges(config.referenceRangesPath),
+    },
     { provide: APP_GUARD, useClass: AccessGuard },
     { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },
   ],

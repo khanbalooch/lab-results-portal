@@ -4,6 +4,7 @@ import { AuditService } from '../audit/audit.service.js';
 import type { User } from '../auth/user.js';
 import { config } from '../config.js';
 import { openDatabase, type Db } from '../db.js';
+import { loadReferenceRanges } from '../lab/flags.js';
 import { ImportsService } from './imports.service.js';
 
 const sample = (lab: string) =>
@@ -27,7 +28,11 @@ beforeEach(() => {
   vi.useFakeTimers({ now: new Date('2026-12-26T12:00:00Z') });
   db = openDatabase(':memory:');
   db.exec(`INSERT INTO users VALUES (1, 'staff', 'Staff', 'LAB_STAFF', 'x')`);
-  service = new ImportsService(db, new AuditService(db));
+  service = new ImportsService(
+    db,
+    loadReferenceRanges(config.referenceRangesPath),
+    new AuditService(db),
+  );
 });
 afterEach(() => vi.useRealTimers());
 

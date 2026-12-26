@@ -7,7 +7,6 @@ import {
 } from '@nestjs/common';
 import { AuditService } from '../audit/audit.service.js';
 import type { User } from '../auth/user.js';
-import { config } from '../config.js';
 import { DB, type Db } from '../db.js';
 import {
   checkRecord,
@@ -16,7 +15,7 @@ import {
   type CheckedRecord,
   type CleanResult,
 } from '../lab/check-record.js';
-import { loadReferenceRanges } from '../lab/flags.js';
+import { REFERENCE_RANGES, type ReferenceRanges } from '../lab/flags.js';
 import { parseFile, UnreadableFileError, type Lab } from '../lab/parse-file.js';
 
 export interface ImportSummary {
@@ -37,10 +36,9 @@ const summaryQuery = `
 
 @Injectable()
 export class ImportsService {
-  private readonly ranges = loadReferenceRanges(config.referenceRangesPath);
-
   constructor(
     @Inject(DB) private readonly db: Db,
+    @Inject(REFERENCE_RANGES) private readonly ranges: ReferenceRanges,
     private readonly audit: AuditService,
   ) {}
 
