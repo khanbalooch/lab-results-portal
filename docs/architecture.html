@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>System diagram</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#16191f;font:16px/1.55 "Helvetica Neue",Arial,sans-serif}
+main{max-width:1340px;margin:auto;padding:24px 20px 56px}
+h1{font-size:32px;line-height:1.1;margin:0 0 6px}h2{font-size:22px;margin:40px 0 10px}
+p{margin:0;max-width:75ch}.scroll{overflow-x:auto;margin-top:14px}
+svg{display:block;width:100%;min-width:980px;height:auto;font-family:inherit}
+.n,.a{transition:opacity .2s}.d+.d{border-top:1px solid #d5dbdb;margin-top:40px}.d h2{margin-top:32px}.dim{opacity:.16}
+.flow{visibility:hidden}.on .flow{visibility:visible;animation:f .9s linear infinite}@keyframes f{to{stroke-dashoffset:-18}}
+.talk{position:sticky;bottom:0;z-index:2;display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;border-top:3px solid #232f3e;background:#f2f3f3;padding:16px 18px;min-height:150px}
+.talk h3{margin:0 0 4px;font-size:18px}.talk span{color:#545b64;font-weight:400;margin-left:8px}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border:1px solid #232f3e;background:#fff;color:#16191f;border-radius:4px;cursor:pointer}
+button#next{background:#232f3e;color:#fff}button:disabled{opacity:.35;cursor:default}button:focus-visible{outline:3px solid #0073bb;outline-offset:2px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid #d5dbdb}
+td:first-child{font-weight:700}dt{font-weight:700;margin-top:14px}dd{margin:2px 0 0;max-width:75ch}
+@media(max-width:700px){.talk{grid-template-columns:1fr 1fr}.talk div{grid-column:1/-1;grid-row:1}}
+@media(prefers-reduced-motion:reduce){.n,.a{transition:none}.on .flow{animation:none;visibility:hidden}}
+.n,.a{cursor:help;outline:none}.n:hover,.n:focus-visible,.a:hover,.a:focus-visible{opacity:1}
+.n:hover>rect,.n:focus-visible>rect{stroke:#16191f;stroke-width:3}.a:hover path:nth-child(2),.a:focus-visible path:nth-child(2){stroke-width:3.5}
+#tip{position:fixed;z-index:9;width:min(340px,calc(100vw - 24px));background:#16191f;color:#fff;border-radius:8px;padding:14px 16px;font-size:14px;line-height:1.45;box-shadow:0 8px 28px #0005;pointer-events:none}
+#tip[hidden]{display:none}#tip b{display:block;font-size:16px;margin-bottom:4px}#tip p+p{margin-top:9px;padding-top:9px;border-top:1px solid #ffffff2e}#tip em{font-style:normal;font-weight:700;color:#ffb366;display:block;font-size:13px}
+#problems{position:fixed;inset:0 0 auto;z-index:10;margin:0;padding:12px 18px;background:#b00020;color:#fff;font:14px/1.5 monospace;white-space:pre-wrap}#problems.ok{background:#017d69}
+</style></head><body><main id="page"></main><div id="tip" role="tooltip" hidden></div>
+<script>
+// ===== EDIT THIS BLOCK ONLY =====
+// Ids are unique across ALL diagrams. If two diagrams need the same part, repeat it with a new id.
+// node color: grey web store run pg redis gem ai
+// node/box icon: user chat store api gear cloud prep words find bin vec merge gate check ai
+//   logos: db = PostgreSQL, queue = Redis, docker = Docker, ai = Gemini. Do not use a logo for another product.
+// optional: node badge (step number), node fails, box dashed / icon / iconRight (title on the right), step show
+const DATA = {
+  title: "Lab Results Portal: system design",
+  intro: "Two separate flows. Lab Staff import files from three labs; doctors review the results. They meet only in the database. Hover over or tap any part or arrow to see what it does, or press Next for a guided walk.",
+  flows: {staff:"#b45309", doctor:"#1f6feb"},
+  icons: {
+    sqlite: [0, "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\" /><path d=\"M3 5V19A9 3 0 0 0 21 19V5\" /><path d=\"M3 12A9 3 0 0 0 21 12\" />"],
+    file: [0, "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" /><path d=\"M14 2v4a2 2 0 0 0 2 2h4\" />"],
+    page: [0, "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\" /><path d=\"M3 9h18\" />"],
+  },
+  diagrams: [
+   {title:"Flow 1: Lab Staff import a file", color:"#b45309", width:1310, height:750,
+    intro:"Starts when Lab Staff drop a file. Everything from reading to saving is one database transaction, so a file is saved completely or not at all. It fills the results and review_items tables that flow 2 reads.",
+    boxes: [
+      {x:405, y:30, w:150, h:230, label:"Next.js", color:"#4b5b6e", icon:"page"},
+      {x:590, y:30, w:700, h:510, label:"NestJS API (port 4000, this machine only)", color:"#c25700", icon:"api"},
+      {x:160, y:300, w:220, h:435, label:"SQLite file", color:"#31589f", icon:"sqlite"},
+    ],
+    nodes: [
+      {id:"staff", x:70, y:150, color:"grey", icon:"user", name:"Lab Staff", sub:"signed in",
+       what:"Uploads files and works the review list. Cannot open results.",
+       example:"Drops lab_a_results.csv, which has 27 records."},
+      {id:"ipage", x:270, y:150, color:"web", icon:"page", name:"Import page", sub:"in the browser", badge:1,
+       what:"A React page built from shadcn/ui and Kibo UI components. It sends files one at a time, so one bad file does not stop the others.",
+       example:"Shows \"27 records read: 16 imported, 11 held for checking\".",
+       fails:"Each refused file shows its reason."},
+      {id:"iproxy", x:480, y:150, color:"grey", icon:"merge", name:"Proxy", sub:"port 3000, /api/*", badge:2,
+       what:"A Next.js rewrite that forwards /api requests to NestJS. The browser sees one origin, so the session cookie can be SameSite=Strict. It makes no decisions.",
+       example:"POST /api/imports is forwarded to port 4000."},
+      {id:"iguard", x:690, y:150, color:"run", icon:"check", name:"Access guard", sub:"on every route", badge:3,
+       what:"Finds the session in SQLite, reads the user's role from the database, and compares it with the role the route declares. A route with no declared role is refused. It runs before the upload is read.",
+       example:"A doctor who posts a file gets 403, and the refusal is logged.",
+       fails:"No session gives 401 and the user is sent to sign in."},
+      {id:"parse", x:1160, y:150, color:"run", icon:"words", name:"Parse", sub:"recognises the lab", badge:4,
+       what:"Recognises Lab A, B or C from the columns or JSON structure, not the file name. Text must be valid UTF-8. A row with the wrong number of columns, or a field spanning lines, is marked as unsafe instead of being repaired.",
+       example:"A-1021 has 10 columns instead of 9: \"Shah, Priya\" was not quoted.",
+       fails:"An unknown or damaged file is refused and nothing from it is saved."},
+      {id:"chk", x:1160, y:420, color:"run", icon:"prep", name:"Check + convert", sub:"collects every reason", badge:5,
+       what:"Checks the NHS number's check digit, dates in that lab's own format, test, unit and value, then converts to the reference unit. All problems are collected, not only the first.",
+       example:"C7005: 6.4 g/dL becomes 64 g/L.",
+       fails:"Any problem means the record will be held, never guessed."},
+      {id:"flag", x:920, y:420, color:"run", icon:"gate", name:"Flag", sub:"normal to critical", badge:6,
+       what:"Applies the reference range after conversion. A result such as \"<0.1\" is flagged only if every value it could be has the same flag. The lab's own flag is stored but never trusted.",
+       example:"64 g/L is below the critical limit of 70, so it is critical.",
+       fails:"If the flag is uncertain, the record is held."},
+      {id:"cmp", x:690, y:420, color:"run", icon:"find", name:"Compare", sub:"repeats + identity", badge:7,
+       what:"Looks for the same result ID in the file and in the database, then checks that the name and birth date match the patient already on record. Then it saves each record as a result or as a held record.",
+       example:"A-1012 appears twice, as 4.2 and 7.2, so both are held.",
+       fails:"If anything throws, the transaction is rolled back."},
+      {id:"rng", x:920, y:645, color:"grey", icon:"file", name:"reference_ranges.json", sub:"supplied file",
+       what:"Normal and critical limits for ten tests. Read and validated once, when the API starts.",
+       example:"Haemoglobin: normal 120 to 170 g/L, critical at 70 or below.",
+       fails:"The API refuses to start if the file is malformed or its units do not match the conversion table."},
+      {id:"ires", x:270, y:420, color:"pg", icon:"sqlite", name:"results", sub:"one format",
+       what:"One row per accepted result, linked to a patient, with the lab's original value and unit. The pair (lab, result ID) is unique in the schema.",
+       example:"C7005, 64 g/L, critical, original \"6.4 g/dL\"."},
+      {id:"iheld", x:270, y:630, color:"pg", icon:"sqlite", name:"review_items", sub:"the review list",
+       what:"One row per held record: every reason, the untouched original, and whether it may be critical. Staff close it with a note. Values cannot be edited.",
+       example:"A-1022: haemoglobin 14.1 g/L is not physically plausible."},
+    ],
+    arrows: [
+      {id:"i1", flow:"staff", path:"M104 150H230", label:"drops files", at:[167,141], title:"Choose files", what:"CSV or JSON, up to 5 MB each."},
+      {id:"i2", flow:"staff", path:"M304 150H440", label:"POST file", at:[354,141], title:"Upload", what:"One file per request, with the session cookie."},
+      {id:"i3", flow:"staff", path:"M514 150H650", title:"Forwarded request", what:"The same request, passed on to NestJS."},
+      {id:"i4", flow:"staff", path:"M724 150H1120", label:"file bytes, kept in memory", at:[920,141], title:"File content", what:"Never written to disk, so no stray copy of patient data is left behind. A SHA-256 hash refuses a file that was already imported."},
+      {id:"i5", flow:"staff", path:"M1160 225V380", label:"raw records", at:[1218,310], title:"Raw records", what:"The fields as the lab sent them, plus the line number."},
+      {id:"i6", flow:"staff", path:"M1126 420H960", label:"clean values", at:[1043,411], title:"Converted values", what:"Value in the reference unit, rounded to 12 digits to remove floating-point noise."},
+      {id:"i7", flow:"staff", path:"M886 420H730", label:"flagged", at:[808,411], title:"Flagged records", what:"Each record with its flag, or with the reasons it cannot have one."},
+      {id:"i8", flow:"staff", path:"M656 411H310", label:"46 imported", at:[485,402], title:"Accepted records", what:"46 of the 64 sample records. The number imported plus the number held must equal the number read; the schema enforces it."},
+      {id:"i9", flow:"staff", path:"M304 429H650", label:"existing records", at:[485,447], title:"What is already stored", what:"Results with the same ID, and the patient on record for the NHS number."},
+      {id:"i10", flow:"staff", path:"M690 495V630H310", label:"18 held, with reasons", at:[485,621], title:"Held records", what:"18 of the 64 sample records. Three of them may be critical and are listed first."},
+      {id:"i11", flow:"staff", path:"M920 611V501", label:"limits", at:[950,575], title:"Reference limits", what:"Held in memory after start-up."},
+    ]},
+   {title:"Flow 2: a doctor reviews results", color:"#1f6feb", width:1450, height:755,
+    intro:"Starts when a doctor opens the results page. It reads the results and review_items tables that flow 1 filled, and never waits for an import.",
+    boxes: [
+      {x:405, y:30, w:150, h:230, label:"Next.js", color:"#4b5b6e", icon:"page"},
+      {x:590, y:30, w:450, h:710, label:"NestJS API (same service)", color:"#c25700", icon:"api"},
+      {x:1200, y:30, w:230, h:710, label:"SQLite file", color:"#31589f", icon:"sqlite"},
+    ],
+    nodes: [
+      {id:"doc", x:70, y:150, color:"grey", icon:"user", name:"Doctor", sub:"signed in",
+       what:"Reviews results and reads the audit log. Cannot import files or open the review list.",
+       example:"Filters to critical and sees 13 results."},
+      {id:"dpage", x:270, y:150, color:"web", icon:"page", name:"Results page", sub:"in the browser", badge:1,
+       what:"Shows unreviewed results first, then critical, abnormal and normal. Warnings show on the row and in the detail panel. A failed load shows an error, never an empty list.",
+       example:"David Clarke, potassium 6.8 mmol/L, critical."},
+      {id:"dproxy", x:480, y:150, color:"grey", icon:"merge", name:"Proxy", sub:"port 3000, /api/*", badge:2,
+       what:"The same Next.js rewrite as in flow 1.",
+       example:"POST /api/results/search is forwarded to port 4000."},
+      {id:"dguard", x:690, y:150, color:"run", icon:"check", name:"Access guard", sub:"doctors only here", badge:3,
+       what:"The same guard as in flow 1. It also ends sessions after 12 hours; 30 idle minutes end them too.",
+       example:"Lab Staff asking for a result get 403."},
+      {id:"srch", x:950, y:150, color:"run", icon:"find", name:"Search", sub:"POST /results/search", badge:4,
+       what:"Filters by flag, review state and patient, using bound SQL parameters. It is a POST so that a patient name never appears in a URL, a log or browser history. It writes a VIEW_RESULTS audit entry before it returns data.",
+       example:"\"zoe\" finds Zoë Fletcher.",
+       fails:"If the audit entry cannot be written, no data is returned."},
+      {id:"rev", x:950, y:650, color:"run", icon:"prep", name:"Mark reviewed", sub:"first one wins", badge:5,
+       what:"Updates the row only if it has no review yet. The reviewer comes from the session and the time from the server, so neither can be sent by the browser.",
+       example:"Dr Amara Patel reviews B006.",
+       fails:"A second review gets 409 with the first reviewer's name."},
+      {id:"dheld", x:1310, y:150, color:"pg", icon:"sqlite", name:"review_items", sub:"held records",
+       what:"Read only here. Tells the doctor how many records are held and may be critical, and which results have a conflict. A conflict warning stays even after Lab Staff close the record.",
+       example:"\"16 records are held. 3 may be critical.\""},
+      {id:"dres", x:1310, y:400, color:"pg", icon:"sqlite", name:"results", sub:"+ patients",
+       what:"The results from flow 1. reviewed_by and reviewed_at must be filled together; the schema enforces it.",
+       example:"B006, 6.8 mmol/L, critical. The lab had marked it \"N\"."},
+      {id:"aud", x:1310, y:650, color:"pg", icon:"sqlite", name:"audit_log", sub:"append-only",
+       what:"Who did what and when, for both flows. Database triggers refuse every update and delete. It stores record IDs, never names, NHS numbers, values or search text.",
+       example:"Dr Amara Patel, REVIEW_RESULT, result ID.",
+       fails:"A change and its entry share one transaction, so neither exists alone."},
+    ],
+    arrows: [
+      {id:"d1", flow:"doctor", path:"M104 150H230", label:"opens list", at:[167,141], title:"Open the page", what:"Filters, search text or a click on a result."},
+      {id:"d2", flow:"doctor", path:"M304 150H440", label:"JSON", at:[354,141], title:"API request", what:"JSON with the session cookie."},
+      {id:"d3", flow:"doctor", path:"M514 150H650", title:"Forwarded request", what:"The same request, passed on to NestJS."},
+      {id:"d4", flow:"doctor", path:"M724 150H910", label:"find results", at:[817,141], title:"Search or open", what:"Allowed requests to read results."},
+      {id:"d5", flow:"doctor", path:"M690 225V650H910", label:"mark reviewed", at:[800,641], title:"Review", what:"Only the result ID. The user is taken from the session."},
+      {id:"d6", flow:"doctor", path:"M984 150H1270", label:"counts + warnings", at:[1120,141], title:"Held records", what:"Counts for the banner, and conflicts for each result."},
+      {id:"d7", flow:"doctor", path:"M950 225V391H1270", label:"SELECT, 25 a page", at:[1120,382], title:"Read results", what:"One page of results with patient details, most urgent first."},
+      {id:"d8", flow:"doctor", path:"M950 616V409H1270", label:"UPDATE, only once", at:[1120,427], title:"Save the review", what:"Sets reviewed_by and reviewed_at where reviewed_at is still empty."},
+      {id:"d9", flow:"doctor", path:"M984 650H1270", label:"same transaction", at:[1120,641], title:"Audit entry", what:"Written together with the review."},
+    ]},
+  ],
+  steps: [
+    {title:"The problem", time:"0:00", say:"A clinic gets results from three labs in three formats, and staff have missed abnormal ones. My rule for every decision was this: a wrong result is worse than a held one, and a held one must be visible. There are two flows, importing and reviewing, and they meet only in the database."},
+    {title:"A file arrives", time:"0:35", say:"Lab Staff drop a file. Next.js forwards the request to NestJS, so the browser sees one origin and the cookie can be strict. A guard checks the role before the file is read. A route that forgets to declare a role is closed, not open.", show:"staff ipage iproxy iguard i1 i2 i3"},
+    {title:"Read it without guessing", time:"1:10", say:"The parser recognises the lab from the file's structure, so a renamed file can't be read with the wrong date format. If a row has too many columns, I don't repair it. I mark it as unsafe.", show:"iguard parse i4 i5"},
+    {title:"Check, convert, then flag", time:"1:40", say:"Every record is checked and converted to the reference unit before it is flagged. The order matters: 6.4 grams per decilitre is 64 per litre, which is critical. The lab's own flag is never trusted. Two critical results in the sample were marked normal.", show:"chk flag i6"},
+    {title:"Import or hold", time:"2:15", say:"Then I compare with what is stored. Same ID with different values, or same NHS number with another birth date, means hold. Every record becomes a result or a held record, in one transaction, and the database checks that the numbers add up.", show:"flag cmp rng ires iheld i7 i8 i9 i10 i11"},
+    {title:"The doctor's list", time:"2:50", say:"Doctors see unreviewed, critical results first. They are also told how many records are held and may be critical, so nothing is hidden. Search uses a request body, because a patient's name should never be in a URL.", show:"doc dpage dproxy dguard srch dheld d1 d2 d3 d4 d6"},
+    {title:"Review and audit", time:"3:25", say:"A review updates the row only if nobody has reviewed it yet. The name and time come from the server. The audit entry is in the same transaction, and database triggers stop anyone editing it.", show:"dguard srch rev dres aud d5 d7 d8 d9"},
+    {title:"What I would improve", time:"4:00", say:"First, corrections: a lab must send a new result ID to replace an imported result, so I would add a proper replace step with sign-off. Then encryption for the database file, an administrator role, and a clinician's approval of my plausibility limits."},
+  ],
+  why: [
+    ["Hold, never guess", "A guessed unit, date or patient can hurt someone; a held record only costs a phone call", "Repairing rows automatically: less work for staff, but a wrong repair is invisible"],
+    ["Next.js in front of NestJS", "The brief's preferred stack. All rules live in one API that can be tested without the UI", "Next.js alone with route handlers: fewer parts, and enough for this size"],
+    ["SQLite", "Nothing to install, real transactions, constraints and triggers. Enough for one clinic on one machine", "PostgreSQL: better for many writers and several servers, but one more thing to run"],
+    ["Rules in the schema as well as the code", "A bug in the code still cannot miscount an import, store the same result ID twice or edit the audit log", "Checks in code only: simpler schema, one layer of protection"],
+    ["Server-side sessions", "Signing out really ends access, and a role change works at once", "JWT: no session table, but a stolen token works until it expires"],
+    ["Default-deny guard", "A forgotten rule closes a route instead of exposing patient data", "Adding a guard to each route: one omission is a leak"],
+    ["Validation as plain functions", "No database or framework needed, so every sample row is tested quickly", "Validation inside the import service: fewer files, harder to test"],
+    ["One transaction per file", "No half-imported file to clean up", "A background queue: better for very large files, needless for files of this size"],
+    ["shadcn/ui and Kibo UI", "Accessible, ready-made components that live in the repo", "Hand-made components: full control, more code to check"],
+  ],
+  questions: [
+    ["Why is A-1022, haemoglobin 14.1 g/L, not flagged critical?", "It would be, taken literally. But nobody is alive at 14.1 g/L, and 14.1 g/dL is normal, so the unit is probably wrong. It is held and marked as possibly critical."],
+    ["What if Lab B is imported before Lab A?", "B013 has a different birth date from Lab A for the same patient. Whichever arrives first is imported and the other is held. The doctor sees an identity warning on that patient's results either way."],
+    ["How does the lab correct a result?", "A held record is corrected by a new file. A result that is already imported is never overwritten: the lab sends a new result ID and the old result keeps a warning."],
+    ["Where did the plausibility limits come from?", "They are my assumption, set wide to catch mislabelled units. They need clinical approval before real use."],
+    ["Is the data encrypted?", "Passwords are hashed with Argon2id, and the database file is readable only by the operating-system user. The file itself is not encrypted, so real use needs disk encryption and HTTPS."],
+    ["What changes as it grows?", "Move to PostgreSQL first, then run several API servers. The login limit is counted in memory, so it would need a shared store."],
+  ],
+};
+</script>
+<script>{
+// ===== ENGINE: no system-specific content below =====
+const COLORS={"grey":["#4b5b6e","#232f3e"],"web":["#a06bff","#7a35f0"],"run":["#ff9330","#e06500"],"pg":["#5b86ee","#31589f"],"redis":["#ff6a5c","#d92b1c"],"gem":["#5a9bff","#7a5be0"],"ai":["#1cc2a4","#018a74"],"store":["#a5649a","#7f4576"]};
+// Logos: Simple Icons (CC0). Line icons: Lucide (ISC). Logos remain their owners' trademarks.
+const ICONS={
+prep:[0,"<path d=\"m6 16 6-12 6 12\" /><path d=\"M8 12h8\" /><path d=\"m16 20 2 2 4-4\" />"],
+words:[0,"<path d=\"M21 6H3\" /><path d=\"M10 12H3\" /><path d=\"M10 18H3\" /><circle cx=\"17\" cy=\"15\" r=\"3\" /><path d=\"m21 19-1.9-1.9\" />"],
+bin:[0,"<rect x=\"14\" y=\"14\" width=\"4\" height=\"6\" rx=\"2\" /><rect x=\"6\" y=\"4\" width=\"4\" height=\"6\" rx=\"2\" /><path d=\"M6 20h4\" /><path d=\"M14 10h4\" /><path d=\"M6 14h2v6\" /><path d=\"M14 4h2v6\" />"],
+merge:[0,"<path d=\"m8 6 4-4 4 4\" /><path d=\"M12 2v10.3a4 4 0 0 1-1.172 2.872L4 22\" /><path d=\"m20 22-5-5\" />"],
+gate:[0,"<path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\" />"],
+user:[0,"<circle cx=\"12\" cy=\"8\" r=\"5\" /><path d=\"M20 21a8 8 0 0 0-16 0\" />"],
+chat:[0,"<path d=\"M7.9 20A9 9 0 1 0 4 16.1L2 22Z\" /><path d=\"M8 12h.01\" /><path d=\"M12 12h.01\" /><path d=\"M16 12h.01\" />"],
+api:[0,"<path d=\"m18 16 4-4-4-4\" /><path d=\"m6 8-4 4 4 4\" /><path d=\"m14.5 4-5 16\" />"],
+find:[0,"<path d=\"m21 21-4.34-4.34\" /><circle cx=\"11\" cy=\"11\" r=\"8\" />"],
+check:[0,"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"m9 12 2 2 4-4\" />"],
+db:[1,"<path d=\"M23.5594 14.7228a.5269.5269 0 0 0-.0563-.1191c-.139-.2632-.4768-.3418-1.0074-.2321-1.6533.3411-2.2935.1312-2.5256-.0191 1.342-2.0482 2.445-4.522 3.0411-6.8297.2714-1.0507.7982-3.5237.1222-4.7316a1.5641 1.5641 0 0 0-.1509-.235C21.6931.9086 19.8007.0248 17.5099.0005c-1.4947-.0158-2.7705.3461-3.1161.4794a9.449 9.449 0 0 0-.5159-.0816 8.044 8.044 0 0 0-1.3114-.1278c-1.1822-.0184-2.2038.2642-3.0498.8406-.8573-.3211-4.7888-1.645-7.2219.0788C.9359 2.1526.3086 3.8733.4302 6.3043c.0409.818.5069 3.334 1.2423 5.7436.4598 1.5065.9387 2.7019 1.4334 3.582.553.9942 1.1259 1.5933 1.7143 1.7895.4474.1491 1.1327.1441 1.8581-.7279.8012-.9635 1.5903-1.8258 1.9446-2.2069.4351.2355.9064.3625 1.39.3772a.0569.0569 0 0 0 .0004.0041 11.0312 11.0312 0 0 0-.2472.3054c-.3389.4302-.4094.5197-1.5002.7443-.3102.064-1.1344.2339-1.1464.8115-.0025.1224.0329.2309.0919.3268.2269.4231.9216.6097 1.015.6331 1.3345.3335 2.5044.092 3.3714-.6787-.017 2.231.0775 4.4174.3454 5.0874.2212.5529.7618 1.9045 2.4692 1.9043.2505 0 .5263-.0291.8296-.0941 1.7819-.3821 2.5557-1.1696 2.855-2.9059.1503-.8707.4016-2.8753.5388-4.1012.0169-.0703.0357-.1207.057-.1362.0007-.0005.0697-.0471.4272.0307a.3673.3673 0 0 0 .0443.0068l.2539.0223.0149.001c.8468.0384 1.9114-.1426 2.5312-.4308.6438-.2988 1.8057-1.0323 1.5951-1.6698zM2.371 11.8765c-.7435-2.4358-1.1779-4.8851-1.2123-5.5719-.1086-2.1714.4171-3.6829 1.5623-4.4927 1.8367-1.2986 4.8398-.5408 6.108-.13-.0032.0032-.0066.0061-.0098.0094-2.0238 2.044-1.9758 5.536-1.9708 5.7495-.0002.0823.0066.1989.0162.3593.0348.5873.0996 1.6804-.0735 2.9184-.1609 1.1504.1937 2.2764.9728 3.0892.0806.0841.1648.1631.2518.2374-.3468.3714-1.1004 1.1926-1.9025 2.1576-.5677.6825-.9597.5517-1.0886.5087-.3919-.1307-.813-.5871-1.2381-1.3223-.4796-.839-.9635-2.0317-1.4155-3.5126zm6.0072 5.0871c-.1711-.0428-.3271-.1132-.4322-.1772.0889-.0394.2374-.0902.4833-.1409 1.2833-.2641 1.4815-.4506 1.9143-1.0002.0992-.126.2116-.2687.3673-.4426a.3549.3549 0 0 0 .0737-.1298c.1708-.1513.2724-.1099.4369-.0417.156.0646.3078.26.3695.4752.0291.1016.0619.2945-.0452.4444-.9043 1.2658-2.2216 1.2494-3.1676 1.0128zm2.094-3.988-.0525.141c-.133.3566-.2567.6881-.3334 1.003-.6674-.0021-1.3168-.2872-1.8105-.8024-.6279-.6551-.9131-1.5664-.7825-2.5004.1828-1.3079.1153-2.4468.079-3.0586-.005-.0857-.0095-.1607-.0122-.2199.2957-.2621 1.6659-.9962 2.6429-.7724.4459.1022.7176.4057.8305.928.5846 2.7038.0774 3.8307-.3302 4.7363-.084.1866-.1633.3629-.2311.5454zm7.3637 4.5725c-.0169.1768-.0358.376-.0618.5959l-.146.4383a.3547.3547 0 0 0-.0182.1077c-.0059.4747-.054.6489-.115.8693-.0634.2292-.1353.4891-.1794 1.0575-.11 1.4143-.8782 2.2267-2.4172 2.5565-1.5155.3251-1.7843-.4968-2.0212-1.2217a6.5824 6.5824 0 0 0-.0769-.2266c-.2154-.5858-.1911-1.4119-.1574-2.5551.0165-.5612-.0249-1.9013-.3302-2.6462.0044-.2932.0106-.5909.019-.8918a.3529.3529 0 0 0-.0153-.1126 1.4927 1.4927 0 0 0-.0439-.208c-.1226-.4283-.4213-.7866-.7797-.9351-.1424-.059-.4038-.1672-.7178-.0869.067-.276.1831-.5875.309-.9249l.0529-.142c.0595-.16.134-.3257.213-.5012.4265-.9476 1.0106-2.2453.3766-5.1772-.2374-1.0981-1.0304-1.6343-2.2324-1.5098-.7207.0746-1.3799.3654-1.7088.5321a5.6716 5.6716 0 0 0-.1958.1041c.0918-1.1064.4386-3.1741 1.7357-4.4823a4.0306 4.0306 0 0 1 .3033-.276.3532.3532 0 0 0 .1447-.0644c.7524-.5706 1.6945-.8506 2.802-.8325.4091.0067.8017.0339 1.1742.081 1.939.3544 3.2439 1.4468 4.0359 2.3827.8143.9623 1.2552 1.9315 1.4312 2.4543-1.3232-.1346-2.2234.1268-2.6797.779-.9926 1.4189.543 4.1729 1.2811 5.4964.1353.2426.2522.4522.2889.5413.2403.5825.5515.9713.7787 1.2552.0696.087.1372.1714.1885.245-.4008.1155-1.1208.3825-1.0552 1.717-.0123.1563-.0423.4469-.0834.8148-.0461.2077-.0702.4603-.0994.7662zm.8905-1.6211c-.0405-.8316.2691-.9185.5967-1.0105a2.8566 2.8566 0 0 0 .135-.0406 1.202 1.202 0 0 0 .1342.103c.5703.3765 1.5823.4213 3.0068.1344-.2016.1769-.5189.3994-.9533.6011-.4098.1903-1.0957.333-1.7473.3636-.7197.0336-1.0859-.0807-1.1721-.151zm.5695-9.2712c-.0059.3508-.0542.6692-.1054 1.0017-.055.3576-.112.7274-.1264 1.1762-.0142.4368.0404.8909.0932 1.3301.1066.887.216 1.8003-.2075 2.7014a3.5272 3.5272 0 0 1-.1876-.3856c-.0527-.1276-.1669-.3326-.3251-.6162-.6156-1.1041-2.0574-3.6896-1.3193-4.7446.3795-.5427 1.3408-.5661 2.1781-.463zm.2284 7.0137a12.3762 12.3762 0 0 0-.0853-.1074l-.0355-.0444c.7262-1.1995.5842-2.3862.4578-3.4385-.0519-.4318-.1009-.8396-.0885-1.2226.0129-.4061.0666-.7543.1185-1.0911.0639-.415.1288-.8443.1109-1.3505.0134-.0531.0188-.1158.0118-.1902-.0457-.4855-.5999-1.938-1.7294-3.253-.6076-.7073-1.4896-1.4972-2.6889-2.0395.5251-.1066 1.2328-.2035 2.0244-.1859 2.0515.0456 3.6746.8135 4.8242 2.2824a.908.908 0 0 1 .0667.1002c.7231 1.3556-.2762 6.2751-2.9867 10.5405zm-8.8166-6.1162c-.025.1794-.3089.4225-.6211.4225a.5821.5821 0 0 1-.0809-.0056c-.1873-.026-.3765-.144-.5059-.3156-.0458-.0605-.1203-.178-.1055-.2844.0055-.0401.0261-.0985.0925-.1488.1182-.0894.3518-.1226.6096-.0867.3163.0441.6426.1938.6113.4186zm7.9305-.4114c.0111.0792-.049.201-.1531.3102-.0683.0717-.212.1961-.4079.2232a.5456.5456 0 0 1-.075.0052c-.2935 0-.5414-.2344-.5607-.3717-.024-.1765.2641-.3106.5611-.352.297-.0414.6111.0088.6356.1851z\"/>"],
+gear:[0,"<path d=\"M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z\" /><path d=\"M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z\" /><path d=\"M12 2v2\" /><path d=\"M12 22v-2\" /><path d=\"m17 20.66-1-1.73\" /><path d=\"M11 10.27 7 3.34\" /><path d=\"m20.66 17-1.73-1\" /><path d=\"m3.34 7 1.73 1\" /><path d=\"M14 12h8\" /><path d=\"M2 12h2\" /><path d=\"m20.66 7-1.73 1\" /><path d=\"m3.34 17 1.73-1\" /><path d=\"m17 3.34-1 1.73\" /><path d=\"m11 13.73-4 6.93\" />"],
+queue:[1,"<path d=\"M22.71 13.145c-1.66 2.092-3.452 4.483-7.038 4.483-3.203 0-4.397-2.825-4.48-5.12.701 1.484 2.073 2.685 4.214 2.63 4.117-.133 6.94-3.852 6.94-7.239 0-4.05-3.022-6.972-8.268-6.972-3.752 0-8.4 1.428-11.455 3.685C2.59 6.937 3.885 9.958 4.35 9.626c2.648-1.904 4.748-3.13 6.784-3.744C8.12 9.244.886 17.05 0 18.425c.1 1.261 1.66 4.648 2.424 4.648.232 0 .431-.133.664-.365a100.49 100.49 0 0 0 5.54-6.765c.222 3.104 1.748 6.898 6.014 6.898 3.819 0 7.604-2.756 9.33-8.965.2-.764-.73-1.361-1.261-.73zm-4.349-5.013c0 1.959-1.926 2.922-3.685 2.922-.941 0-1.664-.247-2.235-.568 1.051-1.592 2.092-3.225 3.21-4.973 1.972.334 2.71 1.43 2.71 2.619z\"/>"],
+ai:[1,"<path d=\"M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81\"/>"],
+vec:[0,"<circle cx=\"12\" cy=\"4.5\" r=\"2.5\" /><path d=\"m10.2 6.3-3.9 3.9\" /><circle cx=\"4.5\" cy=\"12\" r=\"2.5\" /><path d=\"M7 12h10\" /><circle cx=\"19.5\" cy=\"12\" r=\"2.5\" /><path d=\"m13.8 17.7 3.9-3.9\" /><circle cx=\"12\" cy=\"19.5\" r=\"2.5\" />"],
+store:[0,"<path d=\"m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7\" /><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\" /><path d=\"M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4\" /><path d=\"M2 7h20\" /><path d=\"M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7\" />"],
+docker:[1,"<path d=\"M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.184-.186h-2.12a.186.186 0 00-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338.001-.676.03-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983.003 1.963-.086 2.93-.266a12.248 12.248 0 003.823-1.389c.98-.567 1.86-1.288 2.61-2.136 1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009.309-.293.55-.65.707-1.046l.098-.288Z\"/>"],
+cloud:[0,"<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z\" />"]};
+Object.assign(ICONS,DATA.icons);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)];
+const NODES=DATA.diagrams.flatMap(d=>d.nodes),ARROWS=DATA.diagrams.flatMap(d=>d.arrows);
+const ITEM=new Map([...NODES,...ARROWS].map(p=>[p.id,p])),isNode=p=>'icon' in p;
+const colour=c=>COLORS[c]||COLORS.grey;
+const ico=(k,x,y,s)=>{const g=ICONS[k]||[0,''];return`<g transform="translate(${x} ${y}) scale(${s/24})" ${g[0]?'fill="#fff"':'fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"'}>${g[1]}</g>`};
+// Turns an M/H/V path into one with rounded corners.
+const round=(d,R=12)=>{let x=0,y=0;const p=[...d.matchAll(/([MHV])\s*([\d.]+)(?:[ ,]([\d.]+))?/g)].map(([,c,a,b])=>(c==='H'?x=+a:c==='V'?y=+a:(x=+a,y=+b),[x,y]));
+return p.map(([x,y],i)=>{if(!i)return`M${x} ${y}`;const n=p[i+1];if(!n)return`L${x} ${y}`;const to=([a,b])=>{const l=Math.hypot(a-x,b-y)||1,k=Math.min(R,l/2)/l;return`${x+(a-x)*k} ${y+(b-y)*k}`};return`L${to(p[i-1])}Q${x} ${y} ${to(n)}`}).join('')};
+const box=({x,y,w,h,label,color:c,dashed,icon:k,iconRight:end})=>`<rect class="box" x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${c}" stroke-width="1.5" ${dashed?'stroke-dasharray="6 5"':''}/>${k?`<rect x="${end?x+w-30:x}" y="${y}" width="30" height="30" fill="${c}"/>${ico(k,(end?x+w-30:x)+5,y+5,20)}`:''}<text x="${end?x+w-39:x+(k?39:12)}" text-anchor="${end?'end':'start'}" y="${y+20}" font-size="14" font-weight="700" fill="${c}">${esc(label)}</text>`;
+const arrow=a=>{const p=round(a.path),c=DATA.flows[a.flow];return`<g class="a" id="${a.id}" tabindex="0" role="img" aria-label="${esc(a.title+'. '+a.what)}"><path d="${p}" fill="none" stroke="#fff" stroke-width="7"/><path d="${p}" fill="none" stroke="${c}" stroke-width="2" marker-end="url(#m-${a.flow})"/><path class="flow" d="${p}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 14"/><path d="${p}" fill="none" stroke="transparent" stroke-width="18"/>${a.label?`<text x="${a.at[0]}" y="${a.at[1]}" text-anchor="middle" font-size="13" font-weight="500" fill="${c}">${esc(a.label)}</text>`:''}</g>`};
+const node=({id,x,y,color:c,icon,name,sub,badge:k,what,example,fails})=>`<g class="n" id="${id}" tabindex="0" role="img" aria-label="${esc([name+'.',what,example,fails].filter(Boolean).join(' '))}"><rect x="${x-34}" y="${y-34}" width="68" height="68" rx="10" fill="url(#c-${COLORS[c]?c:'grey'})"/>${ico(icon,x-20,y-20,40)}<text x="${x}" y="${y+53}" text-anchor="middle" font-size="15" font-weight="700" fill="#16191f">${esc(name)}</text><text x="${x}" y="${y+70}" text-anchor="middle" font-size="13" fill="#545b64">${esc(sub)}</text>${k?`<circle cx="${x-34}" cy="${y-34}" r="12" fill="#16191f" stroke="#fff" stroke-width="2"/><text x="${x-34}" y="${y-29}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${k}</text>`:''}</g>`;
+document.title=DATA.title;
+$('page').innerHTML=`<h1>${esc(DATA.title)}</h1><p>${esc(DATA.intro)}</p>
+<svg width="0" height="0" style="position:absolute;min-width:0" aria-hidden="true"><defs>${Object.entries(DATA.flows).map(([k,c])=>`<marker id="m-${k}" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1.5 1.5L11 6L1.5 10.5L4 6z" fill="${c}" stroke="${c}" stroke-linejoin="round"/></marker>`).join('')}${Object.keys(COLORS).map(k=>{const[a,b]=colour(k);return`<linearGradient id="c-${k}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`}).join('')}</defs></svg>
+${DATA.diagrams.map(d=>`<section class="d"><h2 style="color:${d.color}">${esc(d.title)}</h2><p>${esc(d.intro)}</p><div class="scroll"><svg class="diagram" viewBox="0 0 ${d.width} ${d.height}" role="group" aria-label="${esc(d.title)}">${d.boxes.map(box).join('')}${d.arrows.map(arrow).join('')}${d.nodes.map(node).join('')}</svg></div></section>`).join('')}
+<div class="talk"><button id="prev">Back</button><div aria-live="polite"><h3 id="t"></h3><p id="s"></p></div><button id="next">Next</button></div>
+<h2>Why each part, and what it replaced</h2><div class="scroll"><table><thead><tr><th>Part</th><th>Why it was chosen</th><th>Instead of</th></tr></thead><tbody>${DATA.why.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+<h2>Questions people ask</h2><dl>${DATA.questions.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`;
+const tip=$('tip');
+const open=(e,mx,my)=>{const p=ITEM.get(e.id),n=isNode(p);
+tip.innerHTML=n?`<b>${esc(p.name)}</b><p>${esc(p.what)}</p><p><em>Example</em>${esc(p.example)}</p>${p.fails?`<p><em>When things go wrong</em>${esc(p.fails)}</p>`:''}`:`<b>${esc(p.title)}</b><p>${esc(p.what)}</p>`;
+tip.hidden=false;const b=(n?e.querySelector('rect'):e).getBoundingClientRect(),w=tip.offsetWidth,H=tip.offsetHeight,W=innerWidth;let x,y;
+if(n){x=b.right+14;if(x+w>W-12)x=b.left-w-14;y=b.top-10}else{x=(mx??b.left+b.width/2)+16;if(x+w>W-12)x-=w+32;y=(my??b.top+b.height/2)+16}
+tip.style.left=Math.max(12,Math.min(x,W-w-12))+'px';tip.style.top=Math.max(12,Math.min(y,innerHeight-H-12))+'px'};
+const shut=()=>{tip.hidden=true};
+all('.n,.a').forEach(e=>{e.addEventListener('pointerenter',v=>open(e,v.clientX,v.clientY));e.addEventListener('click',v=>open(e,v.clientX,v.clientY));e.addEventListener('pointerleave',v=>{if(v.pointerType==='mouse')shut()});e.addEventListener('focus',()=>{if(e.matches(':focus-visible'))open(e)});e.addEventListener('blur',shut)});
+addEventListener('scroll',shut,true);
+const ids=s=>s.show?s.show.trim().split(/\s+/):null;
+const extent=on=>{const b=on.filter(k=>$(k)).map(k=>$(k).getBoundingClientRect());return[Math.min(...b.map(r=>r.top)),Math.max(...b.map(r=>r.bottom))]};
+const room=()=>innerHeight-document.querySelector('.talk').offsetHeight;
+let i=0,ready=false;
+const show=()=>{const s=DATA.steps[i],on=ids(s);$('t').innerHTML=`${esc(s.title)}<span>${esc(s.time)}</span>`;$('s').textContent=s.say;
+all('.n,.a').forEach(e=>{const hit=!!on&&on.includes(e.id);e.classList.toggle('dim',!!on&&!hit);if(e.classList.contains('a'))e.classList.toggle('on',hit)});
+if(on){const[top,bot]=extent(on);scrollBy({top:(top+bot)/2-room()/2,behavior:!ready||matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+$('prev').disabled=i===0;$('next').disabled=i===DATA.steps.length-1};
+const go=d=>{i=Math.max(0,Math.min(DATA.steps.length-1,i+d));show()};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+addEventListener('keydown',e=>{if(e.key==='Escape')shut();if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+i=Math.min(DATA.steps.length-1,Math.max(0,parseInt(location.hash.slice(1))||0));show();ready=true;
+
+// Open the page with #check to list data and layout mistakes.
+if(location.hash==='#check'){
+const bad=[],say=m=>bad.push(m),seen=new Set();
+for(const p of [...NODES,...ARROWS]){if(seen.has(p.id))say(`duplicate id "${p.id}"`);seen.add(p.id)}
+for(const n of NODES){if(!n.what||!n.example)say(`${n.id}: needs "what" and "example"`);if(!ICONS[n.icon])say(`${n.id}: unknown icon "${n.icon}"`);if(!COLORS[n.color])say(`${n.id}: unknown color "${n.color}"`)}
+for(const a of ARROWS){if(!a.title||!a.what)say(`${a.id}: needs "title" and "what"`);if(!DATA.flows[a.flow])say(`${a.id}: unknown flow "${a.flow}"`);if(!/^M\s*[\d.]+[ ,][\d.]+(\s*[HV]\s*[\d.]+)+$/.test(a.path))say(`${a.id}: path may only use M, H and V with absolute numbers`)}
+const used=new Set(DATA.steps.flatMap(s=>ids(s)||[]));
+for(const k of used)if(!seen.has(k))say(`a step shows unknown id "${k}"`);
+for(const k of seen)if(!used.has(k))say(`${k}: no step shows it`);
+const R=(e,k=0)=>{const b=e.getBBox();return{l:b.x+k,t:b.y+k,r:b.x+b.width-k,b:b.y+b.height-k}};
+const hit=(a,b)=>a.l<b.r&&b.l<a.r&&a.t<b.b&&b.t<a.b,inside=(p,r)=>p.x>r.l&&p.x<r.r&&p.y>r.t&&p.y<r.b;
+all('svg.diagram').forEach((svg,di)=>{const q=s=>[...svg.querySelectorAll(s)],d=DATA.diagrams[di];
+const texts=q('text').map(e=>({e,own:e.closest('.a')?.id,s:e.textContent,r:R(e,2),full:R(e)})).filter(t=>t.s),tiles=q('.n').map(e=>({id:e.id,r:R(e.querySelector('rect'),2),full:R(e,-20)}));
+texts.forEach((t,j)=>{texts.slice(j+1).forEach(u=>{if(hit(t.r,u.r))say(`text "${t.s}" overlaps "${u.s}"`)});
+if(!t.e.closest('.n'))tiles.forEach(n=>{if(hit(t.r,n.r))say(`text "${t.s}" overlaps node ${n.id}`)});
+if(t.r.l<0||t.r.t<0||t.r.r>d.width||t.r.b>d.height)say(`text "${t.s}" is outside the diagram`);
+d.boxes.forEach(b=>{const o={l:b.x,t:b.y,r:b.x+b.w,b:b.y+b.h};if(hit(t.full,o)&&!(t.full.l>=o.l&&t.full.r<=o.r&&t.full.t>=o.t&&t.full.b<=o.b))say(`text "${t.s}" touches the border of box "${b.label}"`)})});
+q('.a').forEach(e=>{const p=e.querySelector('path'),L=p.getTotalLength(),through=new Set();
+for(let k=0;k<=L;k+=3){const c=p.getPointAtLength(k);tiles.forEach(n=>{if(inside(c,n.r))through.add('node '+n.id)});texts.forEach(t=>{if(inside(c,t.r))through.add(`text "${t.s}"`)})}
+through.forEach(x=>say(`arrow ${e.id} runs through ${x}`));
+[['start',0],['end',L]].forEach(([w,k])=>{const c=p.getPointAtLength(k);if(!tiles.some(n=>inside(c,n.full)))say(`arrow ${e.id}: ${w} does not reach a node`)})})});
+all('.n,.a').forEach(e=>{open(e);const b=tip.getBoundingClientRect();if(/undefined/.test(tip.innerHTML)||b.left<0||b.top<0||b.right>innerWidth||b.bottom>innerHeight)say(`${e.id}: tooltip is broken or off screen`)});shut();
+DATA.steps.forEach((s,j)=>{i=j;show();const on=ids(s);if(on){const[a,b]=extent(on);if(b-a>room())say(`step ${j+1} "${s.title}" is taller than the screen: split it or show fewer parts`)}});i=0;show();
+const out=document.createElement('pre');out.id='problems';out.className=bad.length?'':'ok';out.textContent=bad.length?`CHECK: ${bad.length} problem(s)\n`+bad.join('\n'):'CHECK: OK';document.body.append(out)}
+}</script></body></html>
