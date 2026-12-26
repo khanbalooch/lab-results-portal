@@ -18,6 +18,66 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS patients (
+  id INTEGER PRIMARY KEY,
+  nhs_number TEXT NOT NULL UNIQUE CHECK (nhs_number GLOB '[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'),
+  name TEXT NOT NULL,
+  search_key TEXT NOT NULL,
+  date_of_birth TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS imports (
+  id INTEGER PRIMARY KEY,
+  lab TEXT NOT NULL CHECK (lab IN ('A', 'B', 'C')),
+  filename TEXT NOT NULL,
+  sha256 TEXT NOT NULL UNIQUE,
+  uploaded_by INTEGER NOT NULL REFERENCES users(id),
+  uploaded_at TEXT NOT NULL,
+  total INTEGER NOT NULL,
+  imported INTEGER NOT NULL,
+  held INTEGER NOT NULL,
+  CHECK (total = imported + held)
+);
+
+CREATE TABLE IF NOT EXISTS results (
+  id INTEGER PRIMARY KEY,
+  import_id INTEGER NOT NULL REFERENCES imports(id),
+  lab TEXT NOT NULL,
+  source_id TEXT NOT NULL,
+  patient_id INTEGER NOT NULL REFERENCES patients(id),
+  test_code TEXT NOT NULL,
+  test_name TEXT NOT NULL,
+  comparator TEXT NOT NULL CHECK (comparator IN ('', '<', '<=', '>', '>=')),
+  value REAL NOT NULL,
+  unit TEXT NOT NULL,
+  collected_at TEXT NOT NULL,
+  flag TEXT NOT NULL CHECK (flag IN ('normal', 'abnormal', 'critical')),
+  original_value TEXT NOT NULL,
+  original_unit TEXT NOT NULL,
+  lab_flag TEXT NOT NULL,
+  reviewed_by INTEGER REFERENCES users(id),
+  reviewed_at TEXT,
+  UNIQUE (lab, source_id),
+  CHECK ((reviewed_by IS NULL) = (reviewed_at IS NULL))
+);
+
+-- The review list: every record that was not imported, as the lab sent it.
+CREATE TABLE IF NOT EXISTS review_items (
+  id INTEGER PRIMARY KEY,
+  import_id INTEGER NOT NULL REFERENCES imports(id),
+  lab TEXT NOT NULL,
+  position TEXT NOT NULL,
+  source_id TEXT NOT NULL,
+  nhs_number TEXT,
+  issues TEXT NOT NULL CHECK (json_array_length(issues) > 0),
+  original TEXT NOT NULL CHECK (json_valid(original)),
+  may_be_critical INTEGER NOT NULL CHECK (may_be_critical IN (0, 1)),
+  closed_by INTEGER REFERENCES users(id),
+  closed_at TEXT,
+  closed_note TEXT,
+  CHECK ((closed_by IS NULL) = (closed_at IS NULL) AND (closed_by IS NULL) = (closed_note IS NULL))
+);
+
 CREATE TABLE IF NOT EXISTS audit_log (
   id INTEGER PRIMARY KEY,
   at TEXT NOT NULL,

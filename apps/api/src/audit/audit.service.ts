@@ -1,7 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '../db.js';
 
-export type AuditAction = 'LOGIN' | 'LOGIN_FAILED' | 'LOGOUT' | 'ACCESS_DENIED';
+export type AuditAction =
+  | 'LOGIN'
+  | 'LOGIN_FAILED'
+  | 'LOGOUT'
+  | 'ACCESS_DENIED'
+  | 'IMPORT'
+  | 'IMPORT_REJECTED'
+  | 'VIEW_IMPORTS'
+  | 'VIEW_REVIEW_LIST'
+  | 'CLOSE_REVIEW_ITEM';
 
 export interface AuditEntry {
   userId: number | null;
