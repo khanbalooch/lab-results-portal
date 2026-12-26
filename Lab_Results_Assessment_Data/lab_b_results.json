@@ -1,0 +1,247 @@
+{
+  "laboratory": "Lab B",
+  "exportedAt": "2026-12-15T06:00:00Z",
+  "reports": [
+    {
+      "reportId": "LB-26-0301",
+      "patient": {
+        "nhsNumber": "999 401 1375",
+        "givenName": "Margaret",
+        "familyName": "Hughes",
+        "birthDate": "1948-03-12"
+      },
+      "collectedAt": "2026-12-10T08:15:00Z",
+      "observations": [
+        {
+          "observationId": "B001",
+          "test": "Potassium",
+          "value": 4.9,
+          "units": "mmol/L",
+          "labFlag": "N"
+        },
+        {
+          "observationId": "B002",
+          "test": "Sodium",
+          "value": 137,
+          "units": "mmol/L",
+          "labFlag": "N"
+        },
+        {
+          "observationId": "B003",
+          "test": "Creatinine",
+          "value": "412",
+          "units": "umol/L",
+          "labFlag": "N"
+        }
+      ]
+    },
+    {
+      "reportId": "LB-26-0302",
+      "patient": {
+        "nhsNumber": "999 401 2746",
+        "givenName": "Imran",
+        "familyName": "Qureshi",
+        "birthDate": "1975-11-02"
+      },
+      "collectedAt": "2026-12-10T09:05:00Z",
+      "observations": [
+        {
+          "observationId": "B004",
+          "test": "Glucose",
+          "value": 26.4,
+          "units": "mmol/L",
+          "labFlag": "H"
+        },
+        {
+          "observationId": "B005",
+          "test": "HbA1c",
+          "value": 74,
+          "units": "mmol/mol",
+          "labFlag": "H"
+        }
+      ]
+    },
+    {
+      "reportId": "LB-26-0303",
+      "patient": {
+        "nhsNumber": "999 401 5486",
+        "givenName": "David",
+        "familyName": "Clarke",
+        "birthDate": "1960-01-30"
+      },
+      "collectedAt": "2026-12-10T10:40:00Z",
+      "observations": [
+        {
+          "observationId": "B006",
+          "test": "Potassium",
+          "value": 6.8,
+          "units": "mmol/L",
+          "labFlag": "N"
+        },
+        {
+          "observationId": "B007",
+          "test": "Creatinine",
+          "value": 104,
+          "units": "µmol/L",
+          "labFlag": "N"
+        }
+      ]
+    },
+    {
+      "reportId": "LB-26-0304",
+      "patient": {
+        "nhsNumber": "999 401 8221",
+        "givenName": "Tomasz",
+        "familyName": "Kowalski",
+        "birthDate": "1987-09-17"
+      },
+      "collectedAt": "2026-12-11T08:30:00Z",
+      "observations": [
+        {
+          "observationId": "B008",
+          "test": "Haemoglobin",
+          "value": 152,
+          "units": "g/L",
+          "labFlag": "N"
+        },
+        {
+          "observationId": "B009",
+          "test": "White Cell Count",
+          "value": 12.6,
+          "units": "10^9/L",
+          "labFlag": "H"
+        },
+        {
+          "observationId": "B010",
+          "test": "Platelet Count",
+          "value": null,
+          "units": "10^9/L",
+          "labFlag": null
+        }
+      ]
+    },
+    {
+      "reportId": "LB-26-0305",
+      "patient": {
+        "nhsNumber": "999 401 9597",
+        "givenName": "Grace",
+        "familyName": "Adeyemi",
+        "birthDate": "1969-12-04"
+      },
+      "collectedAt": "2026-12-11T11:20:00Z",
+      "observations": [
+        {
+          "observationId": "B011",
+          "test": "CRP",
+          "value": ">300",
+          "units": "mg/L",
+          "labFlag": "H"
+        },
+        {
+          "observationId": "B012",
+          "test": "Haemoglobin",
+          "value": 109,
+          "units": "g/L",
+          "labFlag": "L"
+        }
+      ]
+    },
+    {
+      "reportId": "LB-26-0306",
+      "patient": {
+        "nhsNumber": "999 402 2334",
+        "givenName": "Harold",
+        "familyName": "Bennett",
+        "birthDate": "1939-08-12"
+      },
+      "collectedAt": "2026-12-11T14:00:00Z",
+      "observations": [
+        {
+          "observationId": "B013",
+          "test": "Sodium",
+          "value": 131,
+          "units": "mmol/L",
+          "labFlag": "L"
+        }
+      ]
+    },
+    {
+      "reportId": "LB-26-0307",
+      "patient": {
+        "nhsNumber": "999 402 5075",
+        "givenName": "Samuel",
+        "familyName": "Osei",
+        "birthDate": "1954-06-06"
+      },
+      "collectedAt": "2026-12-14T09:10:00Z",
+      "observations": [
+        {
+          "observationId": "B014",
+          "test": "Potassium",
+          "value": 3.2,
+          "units": "mmol/L",
+          "labFlag": "L"
+        }
+      ]
+    },
+    {
+      "reportId": "LB-26-0308",
+      "patient": {
+        "nhsNumber": "999 402 3705",
+        "givenName": "Zoë",
+        "familyName": "Fletcher",
+        "birthDate": "1996-02-14"
+      },
+      "collectedAt": "2026-12-14T09:45:00Z",
+      "observations": [
+        {
+          "observationId": "B015",
+          "test": "TSH",
+          "value": 5.6,
+          "units": "mIU/L",
+          "labFlag": "H"
+        },
+        {
+          "observationId": "B016",
+          "test": "Glucose",
+          "value": 4.0,
+          "units": "mmol/L",
+          "labFlag": "N"
+        },
+        {
+          "observationId": "B017",
+          "test": "Potassium",
+          "value": 4.1,
+          "units": null,
+          "labFlag": null
+        }
+      ]
+    },
+    {
+      "reportId": "LB-26-0309",
+      "patient": {
+        "nhsNumber": "999 402 6445",
+        "givenName": "Linda",
+        "familyName": "Marsh",
+        "birthDate": "1963-10-11"
+      },
+      "collectedAt": "2026-12-14T13:30:00Z",
+      "observations": [
+        {
+          "observationId": "B018",
+          "test": "Platelets",
+          "value": 28,
+          "units": "10^9/L",
+          "labFlag": "L"
+        },
+        {
+          "observationId": "B019",
+          "test": "White Cell Count",
+          "value": -3.4,
+          "units": "10^9/L",
+          "labFlag": null
+        }
+      ]
+    }
+  ]
+}

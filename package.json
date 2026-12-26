@@ -1,0 +1,22 @@
+{
+  "name": "lab-results-portal",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm run start:dev -w api\" \"npm run dev -w web\"",
+    "build": "npm run build -w api && npm run build -w web",
+    "start": "concurrently -k -n api,web \"npm run start:prod -w api\" \"npm run start -w web\"",
+    "test": "npm test -w api",
+    "test:e2e": "playwright test",
+    "lint": "npm run lint -w api && npm run lint -w web"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "concurrently": "^10.1.0"
+  }
+}

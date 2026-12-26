@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.next/
+coverage/
+*.tsbuildinfo
+.env
+.env.local
+.DS_Store
+
+# Local databases hold patient data: never commit
+/data/
+*.sqlite*
+
+# Test output can contain patient data
+test-results/
+playwright-report/
+
+# Assessment brief (not ours to redistribute)
+*.pdf

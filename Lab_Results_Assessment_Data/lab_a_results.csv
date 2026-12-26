@@ -1,0 +1,28 @@
+result_id,nhs_number,patient_name,date_of_birth,test_code,test_name,result,unit,collected_date
+A-1001,9994011375,Margaret Hughes,12/03/1948,K,Potassium,4.4,mmol/L,01/12/2026
+A-1002,9994011375,Margaret Hughes,12/03/1948,NA,Sodium,139,mmol/L,01/12/2026
+A-1003,9994011375,Margaret Hughes,12/03/1948,CREA,Creatinine,128,umol/L,01/12/2026
+A-1004,9994012746,Imran Qureshi,02/11/1975,GLU,Glucose (fasting),7.8,mmol/L,01/12/2026
+A-1005,9994012746,Imran Qureshi,02/11/1975,HBA1C,HbA1c,58,mmol/mol,01/12/2026
+A-1006,9994014110,Siobhan O'Brien,25/07/1982,HGB,Haemoglobin,131,g/L,02/12/2026
+A-1007,9994014110,Siobhan O'Brien,25/07/1982,TSH,Thyroid stimulating hormone,<0.1,mIU/L,02/12/2026
+A-1008,9994015486,David Clarke,30/01/1960,K,Potassium,6.5,mmol/L,02/12/2026
+A-1009,9994015486,David Clarke,30/01/1960,K,Potassium,5.3,mmol/L,09/12/2026
+A-1010,9994016857,Priya Shah,09/05/1991,WBC,White blood cell count,6.2,10^9/L,03/12/2026
+A-1011,9994016857,Priya Shah,09/05/1991,PLT,Platelets,245,10^9/L,03/12/2026
+A-1011,9994016857,Priya Shah,09/05/1991,PLT,Platelets,245,10^9/L,03/12/2026
+A-1012,9994018221,Tomasz Kowalski,17/09/1987,K,Potassium,4.2,mmol/L,03/12/2026
+A-1012,9994018221,Tomasz Kowalski,17/09/1987,K,Potassium,7.2,mmol/L,03/12/2026
+A-1013,,Grace Adeyemi,04/12/1969,HGB,Haemoglobin,118,g/L,04/12/2026
+A-1014,9994019597,Grace Adeyemi,04/12/1969,CRP,C-reactive protein,42,mg/L,04/12/2026
+A-1015,9994022334,Harold Bennett,21/08/1939,NA,Sodium,118,mmol/L,04/12/2026
+A-1016,9994022334,Harold Bennett,21/08/1939,CREA,Creatinine,HAEMOLYSED,umol/L,04/12/2026
+A-1017,9994023705,Zoë Fletcher,14/02/1996,TSH,Thyroid stimulating hormone,2.1,mIU/L,07/12/2026
+A-1018,9994023705,Zoë Fletcher,14/02/1996,GLU,Glucose (fasting),5.1,mmol/L,31/11/2026
+A-1019,9994025074,Samuel Osei,06/06/1954,K,Potassium,2.3,mmol/L,07/12/2026
+A-1020,9994025074,Samuel Osei,06/06/1954,NA,Sodium,141,mmol/L,08/12/2027
+A-1021,9994016857,Shah, Priya,09/05/1991,GLU,Glucose (fasting),5.4,mmol/L,08/12/2026
+A-1022,9994026445,Linda Marsh,11/10/1963,HGB,Haemoglobin,14.1,g/L,08/12/2026
+A-1023,9994026445,Linda Marsh,11/10/1963,VITD,Vitamin D,38,nmol/L,08/12/2026
+A-1024,9994027816, Yusuf  Demir ,28/04/1979, crp ,C-reactive protein,3,mg/L,09/12/2026
+A-1025,9994027816,Yusuf Demir,28/04/1979,PLT,Platelets,,10^9/L,09/12/2026

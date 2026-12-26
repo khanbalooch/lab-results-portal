@@ -1,0 +1,142 @@
+{
+  "version": "1.0",
+  "description": "Fictional adult reference ranges for assessment use only. Not for clinical use.",
+  "rules": {
+    "normal": "normal.low <= value <= normal.high",
+    "critical": "value <= critical.low OR value >= critical.high",
+    "abnormal": "any other value outside the normal range",
+    "null": "a null limit means there is no limit on that side"
+  },
+  "tests": [
+    {
+      "test_code": "GLU",
+      "test_name": "Glucose (fasting)",
+      "unit": "mmol/L",
+      "normal": {
+        "low": 4.0,
+        "high": 5.9
+      },
+      "critical": {
+        "low": 2.5,
+        "high": 25.0
+      }
+    },
+    {
+      "test_code": "K",
+      "test_name": "Potassium",
+      "unit": "mmol/L",
+      "normal": {
+        "low": 3.5,
+        "high": 5.3
+      },
+      "critical": {
+        "low": 2.5,
+        "high": 6.5
+      }
+    },
+    {
+      "test_code": "NA",
+      "test_name": "Sodium",
+      "unit": "mmol/L",
+      "normal": {
+        "low": 133,
+        "high": 146
+      },
+      "critical": {
+        "low": 120,
+        "high": 160
+      }
+    },
+    {
+      "test_code": "CREA",
+      "test_name": "Creatinine",
+      "unit": "umol/L",
+      "normal": {
+        "low": 45,
+        "high": 110
+      },
+      "critical": {
+        "low": null,
+        "high": 400
+      }
+    },
+    {
+      "test_code": "HGB",
+      "test_name": "Haemoglobin",
+      "unit": "g/L",
+      "normal": {
+        "low": 120,
+        "high": 170
+      },
+      "critical": {
+        "low": 70,
+        "high": 200
+      }
+    },
+    {
+      "test_code": "WBC",
+      "test_name": "White blood cell count",
+      "unit": "10^9/L",
+      "normal": {
+        "low": 4.0,
+        "high": 11.0
+      },
+      "critical": {
+        "low": 1.0,
+        "high": 50.0
+      }
+    },
+    {
+      "test_code": "PLT",
+      "test_name": "Platelets",
+      "unit": "10^9/L",
+      "normal": {
+        "low": 150,
+        "high": 400
+      },
+      "critical": {
+        "low": 30,
+        "high": 1000
+      }
+    },
+    {
+      "test_code": "TSH",
+      "test_name": "Thyroid stimulating hormone",
+      "unit": "mIU/L",
+      "normal": {
+        "low": 0.4,
+        "high": 4.0
+      },
+      "critical": {
+        "low": null,
+        "high": null
+      }
+    },
+    {
+      "test_code": "CRP",
+      "test_name": "C-reactive protein",
+      "unit": "mg/L",
+      "normal": {
+        "low": null,
+        "high": 5
+      },
+      "critical": {
+        "low": null,
+        "high": 300
+      }
+    },
+    {
+      "test_code": "HBA1C",
+      "test_name": "HbA1c",
+      "unit": "mmol/mol",
+      "normal": {
+        "low": 20,
+        "high": 41
+      },
+      "critical": {
+        "low": null,
+        "high": null
+      }
+    }
+  ]
+}
