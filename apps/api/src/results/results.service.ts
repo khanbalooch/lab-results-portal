@@ -34,6 +34,7 @@ interface Row {
   originalValue: string;
   originalUnit: string;
   labFlag: string;
+  normalRange: string | null;
   reviewedBy: string | null;
   reviewedAt: string | null;
   identityConflict: number;
@@ -43,8 +44,9 @@ interface Row {
 
 export interface Result extends Omit<
   Row,
-  'identityConflict' | 'versionConflict'
+  'identityConflict' | 'versionConflict' | 'normalRange'
 > {
+  /** The range that was used to set the flag. */
   normalRange: ReferenceRange['normal'];
   labFlagDisagrees: boolean;
   /** Another record used this NHS number with a different name or birth date. */
@@ -78,6 +80,7 @@ const selectResults = `
          r.comparator, r.value, r.unit, r.flag, r.collected_at AS collectedAt,
          r.lab, r.source_id AS sourceId, r.original_value AS originalValue,
          r.original_unit AS originalUnit, r.lab_flag AS labFlag,
+         r.normal_range AS normalRange,
          u.display_name AS reviewedBy, r.reviewed_at AS reviewedAt,
          EXISTS (SELECT 1 FROM review_items
                  WHERE nhs_number = p.nhs_number
@@ -188,7 +191,10 @@ export class ResultsService {
       ...row,
       identityConflict: row.identityConflict === 1,
       versionConflict: row.versionConflict === 1,
-      normalRange: this.ranges.get(row.testCode)!.normal,
+      // Results imported before the range was stored use the current file.
+      normalRange: row.normalRange
+        ? (JSON.parse(row.normalRange) as ReferenceRange['normal'])
+        : this.ranges.get(row.testCode)!.normal,
       labFlagDisagrees:
         row.labFlag !== '' && (row.labFlag === 'N') !== (row.flag === 'normal'),
     };

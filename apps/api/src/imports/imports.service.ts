@@ -192,9 +192,9 @@ export class ImportsService {
     this.db
       .prepare(
         `INSERT INTO results (import_id, lab, source_id, patient_id, test_code, test_name,
-           comparator, value, unit, collected_at, flag, original_value, original_unit, lab_flag)
+           comparator, value, unit, collected_at, flag, original_value, original_unit, lab_flag, normal_range)
          VALUES (@importId, @lab, @sourceId, @patientId, @testCode, @testName,
-           @comparator, @value, @unit, @collectedAt, @flag, @originalValue, @originalUnit, @labFlag)`,
+           @comparator, @value, @unit, @collectedAt, @flag, @originalValue, @originalUnit, @labFlag, @normalRange)`,
       )
       .run({
         ...result,
@@ -204,6 +204,7 @@ export class ImportsService {
         originalValue: raw.value,
         originalUnit: raw.unit,
         labFlag: raw.labFlag,
+        normalRange: JSON.stringify(this.ranges.get(result.testCode)!.normal),
       });
   }
 

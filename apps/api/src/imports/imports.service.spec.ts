@@ -24,8 +24,7 @@ const staff: User = {
 let db: Db;
 let service: ImportsService;
 
-beforeEach(() => {
-  vi.useFakeTimers({ now: new Date('2026-12-26T12:00:00Z') });
+function startEmpty() {
   db = openDatabase(':memory:');
   db.exec(`INSERT INTO users VALUES (1, 'staff', 'Staff', 'LAB_STAFF', 'x')`);
   service = new ImportsService(
@@ -33,6 +32,11 @@ beforeEach(() => {
     loadReferenceRanges(config.referenceRangesPath),
     new AuditService(db),
   );
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: new Date('2026-12-26T12:00:00Z') });
+  startEmpty();
 });
 afterEach(() => vi.useRealTimers());
 
@@ -162,9 +166,7 @@ test('a date of birth that disagrees with the record is held, in any order', () 
   upload(sample('b'));
   expect(heldRecords()).toContain('B013 IDENTITY_MISMATCH');
 
-  db.exec(
-    'DELETE FROM results; DELETE FROM review_items; DELETE FROM imports; DELETE FROM patients',
-  );
+  startEmpty();
   upload(sample('b'));
   upload(sample('a'));
   // Now Lab A's record is the one that disagrees. Its critical sodium is urgent.

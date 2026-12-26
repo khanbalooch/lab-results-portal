@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS results (
   original_value TEXT NOT NULL,
   original_unit TEXT NOT NULL,
   lab_flag TEXT NOT NULL,
+  normal_range TEXT CHECK (json_valid(normal_range)), -- as it was when the flag was set
   reviewed_by INTEGER REFERENCES users(id),
   reviewed_at TEXT,
   UNIQUE (lab, source_id),
@@ -93,12 +94,52 @@ CREATE TRIGGER IF NOT EXISTS audit_log_no_delete BEFORE DELETE ON audit_log
   BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END;
 `;
 
+// After import, a result can only be reviewed and a held record can only be
+// closed, once each. Nothing is ever deleted.
+const locksAndIndexes = `
+CREATE TRIGGER IF NOT EXISTS results_no_change BEFORE UPDATE OF
+  id, import_id, lab, source_id, patient_id, test_code, test_name, comparator, value, unit,
+  collected_at, flag, original_value, original_unit, lab_flag, normal_range ON results
+  BEGIN SELECT RAISE(ABORT, 'imported results cannot be changed'); END;
+CREATE TRIGGER IF NOT EXISTS results_review_once BEFORE UPDATE OF reviewed_by, reviewed_at ON results
+  WHEN OLD.reviewed_at IS NOT NULL
+  BEGIN SELECT RAISE(ABORT, 'a review cannot be changed'); END;
+CREATE TRIGGER IF NOT EXISTS results_no_delete BEFORE DELETE ON results
+  BEGIN SELECT RAISE(ABORT, 'imported results cannot be deleted'); END;
+
+CREATE TRIGGER IF NOT EXISTS review_items_no_change BEFORE UPDATE OF
+  id, import_id, lab, position, source_id, nhs_number, issues, original, may_be_critical ON review_items
+  BEGIN SELECT RAISE(ABORT, 'held records cannot be changed'); END;
+CREATE TRIGGER IF NOT EXISTS review_items_close_once BEFORE UPDATE OF closed_by, closed_at, closed_note ON review_items
+  WHEN OLD.closed_at IS NOT NULL
+  BEGIN SELECT RAISE(ABORT, 'a closed record cannot be changed'); END;
+CREATE TRIGGER IF NOT EXISTS review_items_no_delete BEFORE DELETE ON review_items
+  BEGIN SELECT RAISE(ABORT, 'held records cannot be deleted'); END;
+
+-- The doctor's list looks up held records for every result it shows.
+CREATE INDEX IF NOT EXISTS review_items_by_patient ON review_items (nhs_number);
+CREATE INDEX IF NOT EXISTS review_items_by_source ON review_items (lab, source_id);
+CREATE INDEX IF NOT EXISTS results_by_patient ON results (patient_id);
+`;
+
 export function openDatabase(path: string): Db {
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
   const db = new Database(path);
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
   db.exec(schema);
+  // Databases made before this column existed do not have it yet.
+  const hasRange = db
+    .prepare(
+      `SELECT 1 FROM pragma_table_info('results') WHERE name = 'normal_range'`,
+    )
+    .get();
+  if (!hasRange) {
+    db.exec(
+      'ALTER TABLE results ADD COLUMN normal_range TEXT CHECK (json_valid(normal_range))',
+    );
+  }
+  db.exec(locksAndIndexes);
   return db;
 }
 
