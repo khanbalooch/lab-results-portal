@@ -1,6 +1,6 @@
 # Lab Results Portal
 
-Imports results from three labs, holds doubtful records with a reason, flags the rest, and lets doctors review them. Next.js (`apps/web`), NestJS (`apps/api`), SQLite. [Specs](specs/README.md) · [How I used AI](AI_USAGE.md)
+Imports results from three labs, holds doubtful records with a reason, flags the rest, and lets doctors review them. Next.js (`apps/web`), NestJS (`apps/api`), SQLite. [Specs](specs/README.md) · [How each requirement is met](docs/REQUIREMENTS.md) · [How I used AI](AI_USAGE.md)
 
 ## Set up and run
 You need [Node.js](https://nodejs.org) 22 or later, and ports 3000 and 4000 free. There is no database or `.env` to set up.
