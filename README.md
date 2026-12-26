@@ -2,19 +2,28 @@
 
 Imports results from three labs, holds doubtful records with a reason, flags the rest, and lets doctors review them. Next.js (`apps/web`), NestJS (`apps/api`), SQLite. [Specs](specs/README.md) · [How I used AI](AI_USAGE.md)
 
-## Run it
-Needs Node.js 22 or later. Ports 3000 and 4000 must be free.
+## Set up and run
+You need [Node.js](https://nodejs.org) 22 or later, and ports 3000 and 4000 free. There is no database or `.env` to set up.
 ```bash
-npm install && npm run build && npm start    # http://localhost:3000
-npm test                                     # unit tests
-npx playwright install chromium && npm run test:e2e    # stop the portal first
+git clone <this repository> && cd <its folder>
+npm install
+npm run build
+npm start          # keep this running; Ctrl+C stops it
 ```
-| Role | Username | Password |
-|---|---|---|
-| Doctor | `doctor` | `Doctor-Demo-2026` |
-| Lab Staff | `labstaff` | `LabStaff-Demo-2026` |
+## Sign in
+Open **http://localhost:3000**. The two test users are created on first start.
 
-Sign in as Lab Staff and upload the three files in `Lab_Results_Assessment_Data/`. Expected: 64 records, 46 imported (13 critical), 18 held. Delete `data/` to start again.
+| Role | Username | Password | Can do |
+|---|---|---|---|
+| Lab Staff | `labstaff` | `LabStaff-Demo-2026` | Import files, work the review list |
+| Doctor | `doctor` | `Doctor-Demo-2026` | See, filter, search and review results; read the audit log |
+
+1. Sign in as **Lab Staff** and drop the three lab files from `Lab_Results_Assessment_Data/` on the import page. Expected: 64 records, 46 imported (13 critical), 18 held.
+2. Sign out, then sign in as **Doctor** to review them. To see both roles at once, use a private window for the second.
+
+To start again with no data, stop the portal and delete the `data/` folder. Screenshots: [Lab Staff](docs/screenshots/staff-import.png), [review list](docs/screenshots/staff-review-list.png), [Doctor](docs/screenshots/doctor-results.png), [one result](docs/screenshots/doctor-result.png).
+
+**Tests:** `npm test` (unit). For the browser tests, stop the portal, then run `npx playwright install chromium && npm run test:e2e`.
 
 ## Data problems found
 | Problem | Records | What the portal does |

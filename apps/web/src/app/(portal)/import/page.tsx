@@ -86,7 +86,7 @@ export default function ImportPage() {
             </AlertTitle>
             <AlertDescription>
               {error ??
-                `${summary?.total} records read: ${summary?.imported} imported, ${summary?.held} held for checking.`}
+                `${summary?.total} records read: ${summary?.imported} imported, ${summary?.held} held for checking.`}{" "}
               {!!summary?.held && (
                 <Link href="/review-list" className="underline">
                   Open the review list
