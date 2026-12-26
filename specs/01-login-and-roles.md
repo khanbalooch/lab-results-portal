@@ -8,7 +8,7 @@
 3. THE SYSTEM SHALL refuse (401) every API route except login without a session.
 4. THE SYSTEM SHALL refuse (403) a route belonging to the other role, on the server, not only in the menu. A route with no declared role is refused.
 5. WHEN the user signs out THE SYSTEM SHALL destroy the session, so an old cookie stops working.
-6. THE SYSTEM SHALL limit login attempts per username and per client address.
+6. THE SYSTEM SHALL limit login attempts per username and in total.
 
 ## Design
 - Passwords hashed with Argon2id. Sessions in SQLite; the cookie is `HttpOnly`, `SameSite=Strict`, 30-minute idle timeout.

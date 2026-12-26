@@ -16,7 +16,6 @@ process.umask(0o077); // the database file is readable by this OS user only
 
 const app = await NestFactory.create<NestExpressApplication>(AppModule);
 app.setGlobalPrefix('api');
-app.set('trust proxy', 'loopback'); // requests arrive through the Next.js proxy
 app.use(helmet());
 app.use((req: Request, res: Response, next: NextFunction) => {
   res.setHeader('Cache-Control', 'no-store'); // never cache patient data
@@ -33,6 +32,7 @@ app.use(
     name: SESSION_COOKIE,
     secret: config.sessionSecret,
     store: new SqliteStore({ client: app.get(DB) }),
+    proxy: config.cookieSecure, // HTTPS ends at the proxy
     resave: false,
     saveUninitialized: false,
     rolling: true, // the idle timeout restarts on each request

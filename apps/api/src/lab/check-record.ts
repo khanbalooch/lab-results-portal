@@ -67,7 +67,8 @@ export function checkRecord(
 
   if (raw.structureProblem) {
     fail('STRUCTURE', raw.structureProblem);
-    return { raw, issues, result: null, nhsNumber: null, mayBeCritical: false };
+    // The value cannot be located, so nobody can say that it is not critical.
+    return { raw, issues, result: null, nhsNumber: null, mayBeCritical: true };
   }
 
   if (!raw.sourceId) {
@@ -120,10 +121,10 @@ export function checkRecord(
     );
   }
   const nameCode = raw.testName ? findTestCode(raw.testName) : undefined;
-  if (range && nameCode && nameCode !== testCode) {
+  if (range && raw.testName && nameCode !== testCode) {
     fail(
       'UNKNOWN_TEST',
-      `The test code "${raw.test}" and test name "${raw.testName}" are different tests.`,
+      `The test code "${raw.test}" and test name "${raw.testName}" do not match.`,
     );
   }
 
@@ -152,15 +153,20 @@ export function checkRecord(
     );
   }
 
-  let mayBeCritical = false;
+  // An unreadable number, such as "7.2*", could be critical. "PENDING" is not a result.
+  let mayBeCritical = Boolean(range) && !measured && /\d/.test(raw.value);
   let value: number | null = null;
   let flag: Flag | null = null;
   if (range && measured && measured.value >= 0) {
-    // With an unknown unit this only decides how urgently the record is shown.
-    const converted = convert(measured.value, factor ?? 1);
-    const flags = possibleFlags(range, measured.comparator, converted);
-    mayBeCritical = flags.includes('critical');
+    const flagsWith = (unitFactor: number) =>
+      possibleFlags(
+        range,
+        measured.comparator,
+        convert(measured.value, unitFactor),
+      );
     if (factor !== undefined) {
+      const converted = convert(measured.value, factor);
+      const flags = flagsWith(factor);
       value = converted;
       flag = flags.length === 1 ? flags[0] : null;
       checkPossible(range, converted, fail);
@@ -171,6 +177,14 @@ export function checkRecord(
         );
       }
     }
+    // When the unit is in doubt, consider every unit the test could be in.
+    const unitInDoubt = issues.some(({ code }) =>
+      ['UNIT', 'IMPLAUSIBLE'].includes(code),
+    );
+    const factors = unitInDoubt
+      ? Object.values(catalogue[range.test_code].units)
+      : [factor ?? 1];
+    mayBeCritical = factors.some((f) => flagsWith(f).includes('critical'));
   }
 
   let result: CleanResult | null = null;
@@ -220,6 +234,12 @@ function checkNhsNumber(input: string, fail: Fail): string | null {
     return fail(
       'NHS_NUMBER',
       `The NHS number "${input}" does not have 10 digits.`,
+    );
+  }
+  if (/^(\d)\1{9}$/.test(digits)) {
+    return fail(
+      'NHS_NUMBER',
+      `The NHS number "${input}" is a placeholder, not a real number.`,
     );
   }
   // Modulus 11, from the NHS Data Dictionary.

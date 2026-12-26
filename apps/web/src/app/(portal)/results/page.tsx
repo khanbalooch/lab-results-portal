@@ -160,15 +160,16 @@ export default function ResultsPage() {
                   </TableCell>
                   <TableCell>{formatDate(result.collectedAt)}</TableCell>
                   <TableCell>
-                    {result.reviewedAt ? (
-                      `Reviewed by ${result.reviewedBy}`
-                    ) : needsCare(result) ? (
-                      <span className="flex items-center gap-1 text-warning-foreground">
+                    <p>
+                      {result.reviewedAt
+                        ? `Reviewed by ${result.reviewedBy}`
+                        : "Waiting"}
+                    </p>
+                    {needsCare(result) && (
+                      <p className="flex items-center gap-1 text-warning-foreground">
                         <TriangleAlert className="size-4" aria-hidden />
-                        Waiting, has a warning
-                      </span>
-                    ) : (
-                      "Waiting"
+                        Has a warning
+                      </p>
                     )}
                   </TableCell>
                   <TableCell className="text-right">

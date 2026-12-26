@@ -145,7 +145,7 @@ export class ImportsService {
     } else {
       record.issues.push({
         code: 'CONFLICT',
-        message: `Result ${record.raw.sourceId} is already in the portal with different content. Ask the lab which one is correct.`,
+        message: `Result ${record.raw.sourceId} is already in the portal with different content, and doctors now see a warning on it. If this version is correct, ask the lab to send it with a new result ID.`,
       });
     }
   }

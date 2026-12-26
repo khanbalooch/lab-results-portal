@@ -32,6 +32,8 @@ const MINUTE = 60_000;
             .trim()
             .toLowerCase(),
       },
+      // Every request comes from the local Next.js proxy, so this caps all logins
+      // together. X-Forwarded-For is ignored because a client can forge it.
       { name: 'address', ttl: MINUTE, limit: 30 },
     ]),
   ],

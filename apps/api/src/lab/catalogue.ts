@@ -7,6 +7,8 @@ interface TestInfo {
   /**
    * Widest range (reference unit) seen in a living patient, with a margin.
    * It only catches mislabelled units and typing errors. It is NOT a clinical range.
+   * Where another unit gives small numbers, the minimum sits above its severe values
+   * (creatinine in mg/dL, HbA1c in %).
    */
   possible: [min: number, max: number];
 }
@@ -30,7 +32,7 @@ export const catalogue: Record<string, TestInfo> = {
   CREA: {
     names: ['CREA', 'CREAT', 'Creatinine'],
     units: { 'umol/l': 1, 'mg/dl': 88.42 },
-    possible: [5, 5000],
+    possible: [18, 5000],
   },
   HGB: {
     names: ['HGB', 'Haemoglobin', 'Hemoglobin'],
@@ -60,7 +62,7 @@ export const catalogue: Record<string, TestInfo> = {
   HBA1C: {
     names: ['HBA1C'],
     units: { 'mmol/mol': 1 },
-    possible: [9, 250],
+    possible: [16, 250],
   },
 };
 

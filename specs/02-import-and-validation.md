@@ -16,8 +16,9 @@
 | Check | Why |
 |---|---|
 | Wrong number of columns | An unquoted comma shifts every later value |
+| A field that spans lines | A stray quote joined two patients' rows |
 | Missing record ID | Duplicates could not be detected |
-| NHS number missing, or fails the Modulus 11 check digit | Could attach to the wrong patient |
+| NHS number missing, or fails the Modulus 11 check digit, or is a placeholder | Could attach to the wrong patient |
 | Name or date of birth differs from the same NHS number on record | Could be another patient |
 | Impossible date, future date, collected before birth | Date cannot be trusted |
 | Unknown test; code and name disagree | No reference range |
@@ -25,4 +26,4 @@
 | No numeric result (`PENDING`, `HAEMOLYSED`, empty), negative | Nothing to flag |
 | Outside a wide physiologically possible range | Usually a mislabelled unit |
 | Same ID, same content | One copy is imported, the other held as a duplicate |
-| Same ID, different content | Neither is imported. If one is already imported it carries a warning |
+| Same ID, different content | Neither is imported. If one is already imported it keeps a permanent warning |

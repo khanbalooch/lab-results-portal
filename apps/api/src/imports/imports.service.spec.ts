@@ -94,7 +94,7 @@ test('Lab A: every row is accounted for', () => {
     'A-1016 NO_VALUE',
     'A-1018 DATE',
     'A-1020 DATE',
-    'A-1021 STRUCTURE',
+    'A-1021 STRUCTURE URGENT',
     'A-1022 IMPLAUSIBLE URGENT',
     'A-1023 UNKNOWN_TEST',
     'A-1025 NO_VALUE',
@@ -207,5 +207,65 @@ test('a malformed Lab B report is held, not lost', () => {
     total: 3,
     imported: 0,
     held: 3,
+  });
+});
+
+// Each case below was found by review after the first version passed its tests.
+describe('unsafe inputs found in review', () => {
+  const header = sample('a').toString().split('\n')[0].trim();
+  const row = (fields: Partial<Record<string, string>> = {}) =>
+    Object.values({
+      id: 'X-1',
+      nhs: '9994011375',
+      name: 'Margaret Hughes',
+      dob: '12/03/1948',
+      code: 'K',
+      test: 'Potassium',
+      value: '4.4',
+      unit: 'mmol/L',
+      date: '01/12/2026',
+      ...fields,
+    }).join(',');
+  const uploadRows = (...rows: string[]) =>
+    upload([header, ...rows].join('\n'));
+
+  test('a stray quote cannot merge the rows of two patients', () => {
+    uploadRows(
+      'A-1,9994011375,"Margaret Hughes,12/03/1948,K,Potassium,4.4,mmol/L,01/12/2026',
+      'A-2,9994015486,David Clarke",30/01/1960,K,Potassium,6.8,mmol/L,02/12/2026',
+    );
+    expect(imported()).toEqual({});
+    expect(heldRecords()).toEqual(['A-1 STRUCTURE URGENT']);
+  });
+
+  test('a test name that does not belong to the code is held', () => {
+    uploadRows(row({ test: 'Ketones' }));
+    expect(heldRecords()).toEqual(['X-1 UNKNOWN_TEST']);
+  });
+
+  test.each(['0000000000', '9999999999'])(
+    'the placeholder NHS number %s is held',
+    (nhs) => {
+      uploadRows(row({ nhs }));
+      expect(heldRecords()).toEqual(['X-1 NHS_NUMBER']);
+    },
+  );
+
+  test.each([
+    ['extra column', { name: 'Hughes, Margaret', value: '7.2' }, 'STRUCTURE'],
+    ['unreadable number', { value: '7.2*' }, 'NO_VALUE'],
+    [
+      'no unit, critical if mg/dL',
+      { code: 'CREA', test: 'Creatinine', value: '5.2', unit: '' },
+      'UNIT',
+    ],
+    [
+      'mg/dL value labelled umol/L',
+      { code: 'CREA', test: 'Creatinine', value: '5.2', unit: 'umol/L' },
+      'IMPLAUSIBLE',
+    ],
+  ])('%s: held and shown as possibly critical', (_, fields, code) => {
+    uploadRows(row(fields));
+    expect(heldRecords()).toEqual([`X-1 ${code} URGENT`]);
   });
 });

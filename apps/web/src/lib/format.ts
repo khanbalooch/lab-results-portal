@@ -15,7 +15,10 @@ export const formatDate = (iso: string) =>
 export const formatNhsNumber = (digits: string) =>
   digits.replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3");
 
-const number = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 });
+const number = new Intl.NumberFormat("en-GB", {
+  // Rounding harder could show an abnormal 6.496 as 6.5, which is critical.
+  maximumSignificantDigits: 5,
+});
 
 // "28 10^9/L" is easy to misread, so the multiplication sign is written out.
 export const formatUnit = (unit: string) => unit.replace("10^9", "× 10⁹");

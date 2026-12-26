@@ -81,10 +81,7 @@ function parseCsv(text: string): { lab: Lab; records: RawRecord[] } {
         cells.length === header.length
           ? Object.fromEntries(header.map((name, i) => [name, cells[i]]))
           : { columns: cells },
-      structureProblem:
-        cells.length === header.length
-          ? undefined
-          : `The row has ${cells.length} columns instead of ${header.length}, so its values cannot be matched to the right fields. An unquoted comma is a common cause.`,
+      structureProblem: findStructureProblem(cells, header.length),
     };
     return lab === 'A'
       ? {
@@ -114,6 +111,21 @@ function parseCsv(text: string): { lab: Lab; records: RawRecord[] } {
         };
   });
   return { lab, records };
+}
+
+function findStructureProblem(
+  cells: string[],
+  expected: number,
+): string | undefined {
+  // No lab field spans lines. A stray quote can swallow the end of one patient's
+  // row and the start of the next, and still leave the right number of columns.
+  if (cells.some((cell) => /[\r\n]/.test(cell))) {
+    return 'A stray quote joined several rows into one, so the results in them cannot be told apart. Check every row shown here with the lab.';
+  }
+  if (cells.length !== expected) {
+    return `The row has ${cells.length} columns instead of ${expected}, so its values cannot be matched to the right fields. An unquoted comma is a common cause.`;
+  }
+  return undefined;
 }
 
 type JsonObject = Record<string, unknown>;

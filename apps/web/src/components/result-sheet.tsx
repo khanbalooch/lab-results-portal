@@ -33,7 +33,7 @@ function warningsFor(result: Result): string[] {
   }
   if (result.versionConflict) {
     warnings.push(
-      "The lab sent this result again with different content. Lab Staff are checking which one is correct.",
+      "The lab sent this result again with different content. Ask Lab Staff which one is correct.",
     );
   }
   if (result.heldForPatient > 0) {

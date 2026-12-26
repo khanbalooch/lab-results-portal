@@ -7,7 +7,7 @@ test("the doctor is told about held records", async ({ page }) => {
   await page.goto("/results");
   // 18 held, minus two plain duplicates.
   await expect(page.getByText("16 records are held")).toBeVisible();
-  await expect(page.getByText("2 may be critical")).toBeVisible();
+  await expect(page.getByText("3 may be critical")).toBeVisible();
 });
 
 test("a review records who and when, once", async ({ page }) => {

@@ -65,6 +65,9 @@ export interface ResultPage extends Page<Result> {
   held: { open: number; mayBeCritical: number };
 }
 
+// Closing a held record does not settle which details are right, so the two
+// conflict warnings below stay. Only the counts are limited to open records.
+//
 // A plain duplicate holds nothing back from the doctor, so it is not counted.
 const openHeld = `closed_at IS NULL AND NOT
   (json_array_length(issues) = 1 AND json_extract(issues, '$[0].code') = 'DUPLICATE')`;
@@ -77,10 +80,10 @@ const selectResults = `
          r.original_unit AS originalUnit, r.lab_flag AS labFlag,
          u.display_name AS reviewedBy, r.reviewed_at AS reviewedAt,
          EXISTS (SELECT 1 FROM review_items
-                 WHERE ${openHeld} AND nhs_number = p.nhs_number
+                 WHERE nhs_number = p.nhs_number
                    AND issues LIKE '%"IDENTITY_MISMATCH"%') AS identityConflict,
          EXISTS (SELECT 1 FROM review_items h
-                 WHERE ${openHeld} AND h.lab = r.lab AND h.source_id = r.source_id
+                 WHERE h.lab = r.lab AND h.source_id = r.source_id
                    AND issues LIKE '%"CONFLICT"%') AS versionConflict,
          (SELECT count(*) FROM review_items
           WHERE ${openHeld} AND nhs_number = p.nhs_number) AS heldForPatient
