@@ -45,3 +45,34 @@ export async function api<T>(
         : "Something went wrong. Please try again.",
   );
 }
+
+export interface Page<T> {
+  items: T[];
+  total: number;
+  pageSize: number;
+}
+
+export interface ImportSummary {
+  id: number;
+  lab: string;
+  filename: string;
+  uploadedBy: string;
+  uploadedAt: string;
+  total: number;
+  imported: number;
+  held: number;
+}
+
+export interface ReviewItem {
+  id: number;
+  lab: string;
+  filename: string;
+  position: string;
+  sourceId: string;
+  issues: { code: string; message: string }[];
+  original: Record<string, unknown>;
+  mayBeCritical: boolean;
+  closedBy: string | null;
+  closedAt: string | null;
+  closedNote: string | null;
+}
