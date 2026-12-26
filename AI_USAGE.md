@@ -10,7 +10,8 @@
 **How the output was checked**
 - The expected outcome of each sample file was worked out by hand and written as tests, including which 13 results are critical.
 - Tests run on the real sample files, and through the browser against the real API and database.
-- A reviewer with no knowledge of the build looked for unsafe inputs. Findings were reproduced before being fixed.
+- A second Claude agent with no knowledge of the build looked for unsafe inputs. It found nine problems the first tests had missed, such as a stray quote that merged two patients' rows. The import and review ones were reproduced as failing tests before the fix.
+- OpenCode raised six more points. Each was judged and none needed a change: the record was already held, the rule was deliberate, or the input cannot occur in Lab B's format.
 
 **Corrected along the way**
 - The NestJS starter included a telemetry package. It was removed, because patient data must not leave the machine.
