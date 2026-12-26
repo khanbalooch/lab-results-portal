@@ -51,21 +51,26 @@ flowchart LR
   W --> G{Access guard<br/>role per route}
   G -->|import| P[Parse] --> C[Check + convert] --> F[Flag] --> M[Compare<br/>repeats + identity]
   G -->|search, review| R[Results]
+  G -->|settle held records| L[Review list]
   M -->|safe| T[(results)]
   M -->|unsafe, with reasons| H[(review_items)]
   R <--> T
   H -->|counts + warnings| R
+  L <-->|close with a note| H
   R --> A[(audit_log<br/>append-only)]
+  M --> A
+  L --> A
 ```
 | Decision | Why | Instead of |
 |---|---|---|
 | Hold doubtful records, never guess | A wrong result is worse than a held one | Repairing rows automatically |
 | NestJS API behind a Next.js proxy | Every rule is in one place; one origin allows a strict cookie | Next.js alone |
-| SQLite, with rules in the schema | Nothing to install; bad counts, repeated IDs and audit edits are refused by the database | PostgreSQL, better with several servers |
+| SQLite, with rules in the schema | Nothing to install; bad counts, repeated IDs, and edits to results or the audit log are refused by the database | PostgreSQL, better with several servers |
 | Server-side sessions, routes closed by default | Sign-out really ends access; a forgotten rule cannot leak data | JWT, a guard on each route |
+| Save the normal range with each result | The range a doctor sees is the one that set the flag, even if the ranges file changes | Reading the current file each time |
 | Convert units, then flag | 6.4 g/dL is critical only once it is 64 g/L | Trusting the lab's flag |
 
-**Interactive version:** download and open [docs/architecture.html](docs/architecture.html) in a browser (GitHub shows only its source). It has a guided walkthrough, trade-offs and likely questions.
+**Interactive version:** download and open [docs/architecture.html](docs/architecture.html) in a browser (GitHub shows only its source). It covers all four flows (import, review, settling held records, sign-in), with a guided walkthrough, trade-offs and likely questions.
 
 ## Assumptions
 - **Held values are never edited here.** The lab sends a corrected file; staff close the old record with a note. To replace a result that was already imported, it needs a new result ID; the old one keeps a warning. Doctors see how many records are held and how many may be critical.
