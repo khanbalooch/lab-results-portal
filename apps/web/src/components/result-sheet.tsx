@@ -20,6 +20,7 @@ import {
   formatDate,
   formatNhsNumber,
   formatRange,
+  formatUnit,
   formatValue,
 } from "@/lib/format";
 
@@ -99,7 +100,7 @@ function Details({ id }: { id: number }) {
   const rows = [
     ["Date of birth", formatDate(result.dateOfBirth)],
     ["NHS number", formatNhsNumber(result.nhsNumber)],
-    ["Normal range", `${formatRange(result.normalRange)} ${result.unit}`],
+    ["Normal range", `${formatRange(result.normalRange)} ${formatUnit(result.unit)}`],
     ["Collected", formatDate(result.collectedAt)],
     ["As sent by the lab", `${result.originalValue} ${result.originalUnit}`],
     ["Source", `Lab ${result.lab}, ${result.sourceId}`],

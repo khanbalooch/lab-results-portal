@@ -108,3 +108,13 @@ export interface Result {
 export interface ResultPage extends Page<Result> {
   held: { open: number; mayBeCritical: number };
 }
+
+export interface AuditRow {
+  id: number;
+  at: string;
+  user: string | null;
+  action: string;
+  entityType: string | null;
+  entityId: number | null;
+  detail: Record<string, unknown>;
+}

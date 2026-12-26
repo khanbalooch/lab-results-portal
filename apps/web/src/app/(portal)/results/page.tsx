@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { TriangleAlert } from "lucide-react";
+import { Search, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { FlagBadge } from "@/components/flag-badge";
 import { PageHeader } from "@/components/page-header";
@@ -10,6 +10,7 @@ import { QueryState } from "@/components/query-state";
 import { ResultSheet } from "@/components/result-sheet";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -34,6 +35,7 @@ const needsCare = (result: Result) =>
 export default function ResultsPage() {
   const [flag, setFlag] = useState("all");
   const [state, setState] = useState<keyof typeof states>("all");
+  const [patient, setPatient] = useState("");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<number | null>(null);
 
@@ -41,6 +43,7 @@ export default function ResultsPage() {
     page,
     flag: flag === "all" ? undefined : flag,
     reviewed: states[state],
+    patient: patient || undefined,
   };
   const results = useQuery({
     queryKey: ["results", filter],
@@ -68,6 +71,29 @@ export default function ResultsPage() {
           </AlertDescription>
         </Alert>
       )}
+      <form
+        role="search"
+        className="flex max-w-md gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const form = new FormData(event.currentTarget);
+          setPatient(String(form.get("patient")).trim());
+          setPage(1);
+        }}
+      >
+        <Input
+          name="patient"
+          type="search"
+          maxLength={100}
+          autoComplete="off"
+          aria-label="Patient name or NHS number"
+          placeholder="Patient name or NHS number"
+        />
+        <Button type="submit" variant="outline">
+          <Search aria-hidden />
+          Search
+        </Button>
+      </form>
       <div className="flex flex-wrap items-center gap-3">
         <Tabs
           value={flag}
@@ -158,6 +184,11 @@ export default function ResultsPage() {
               ))}
             </TableBody>
           </Table>
+          {results.data.total === 0 && (
+            <p className="text-sm text-muted-foreground">
+              No results match. Clear the search or change the filters.
+            </p>
+          )}
           <Pager
             page={page}
             total={results.data.total}

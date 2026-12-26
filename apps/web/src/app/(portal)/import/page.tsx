@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CircleAlert, CircleCheck } from "lucide-react";
+import { CircleAlert, CircleCheck, Upload } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
@@ -68,7 +68,13 @@ export default function ImportPage() {
         onDrop={(files) => upload.mutate(files)}
         onError={(error) => toast.error(error.message)}
       >
-        <DropzoneEmptyState />
+        <DropzoneEmptyState>
+          <Upload aria-hidden />
+          <span>Drop files here, or click to choose them</span>
+          <span className="text-xs text-muted-foreground">
+            CSV or JSON, up to 5 MB each
+          </span>
+        </DropzoneEmptyState>
       </Dropzone>
 
       <div aria-live="polite" className="space-y-2">

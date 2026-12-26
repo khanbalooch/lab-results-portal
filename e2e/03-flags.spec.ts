@@ -12,12 +12,12 @@ const critical = [
   ["Imran Qureshi", "26.4 mmol/L"], // B004
   ["David Clarke", "6.8 mmol/L"], // B006, the lab flagged it normal
   ["Grace Adeyemi", ">300 mg/L"], // B011
-  ["Linda Marsh", "28 10^9/L"], // B018
+  ["Linda Marsh", "28 × 10⁹/L"], // B018
   ["Imran Qureshi", "2.33 mmol/L"], // C7003, 42 mg/dL
   ["Siobhan O'Brien", "64 g/L"], // C7005, 6.4 g/dL
   ["David Clarke", "459.78 umol/L"], // C7007, 5.2 mg/dL
-  ["Tomasz Kowalski", "1,250 10^9/L"], // C7009
-  ["Yusuf Demir", "0.8 10^9/L"], // C7016
+  ["Tomasz Kowalski", "1,250 × 10⁹/L"], // C7009
+  ["Yusuf Demir", "0.8 × 10⁹/L"], // C7016
 ];
 
 test("the critical filter shows exactly the critical results", async ({

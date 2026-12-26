@@ -17,11 +17,14 @@ export const formatNhsNumber = (digits: string) =>
 
 const number = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 });
 
+// "28 10^9/L" is easy to misread, so the multiplication sign is written out.
+export const formatUnit = (unit: string) => unit.replace("10^9", "× 10⁹");
+
 export const formatValue = (result: {
   comparator: string;
   value: number;
   unit: string;
-}) => `${result.comparator}${number.format(result.value)} ${result.unit}`;
+}) => `${result.comparator}${number.format(result.value)} ${formatUnit(result.unit)}`;
 
 export function formatRange({
   low,
