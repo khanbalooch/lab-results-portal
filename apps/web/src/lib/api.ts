@@ -76,3 +76,35 @@ export interface ReviewItem {
   closedAt: string | null;
   closedNote: string | null;
 }
+
+export type Flag = "normal" | "abnormal" | "critical";
+
+export interface Result {
+  id: number;
+  patientName: string;
+  nhsNumber: string;
+  dateOfBirth: string;
+  testCode: string;
+  testName: string;
+  comparator: string;
+  value: number;
+  unit: string;
+  flag: Flag;
+  collectedAt: string;
+  lab: string;
+  sourceId: string;
+  originalValue: string;
+  originalUnit: string;
+  labFlag: string;
+  reviewedBy: string | null;
+  reviewedAt: string | null;
+  normalRange: { low: number | null; high: number | null };
+  labFlagDisagrees: boolean;
+  identityConflict: boolean;
+  versionConflict: boolean;
+  heldForPatient: number;
+}
+
+export interface ResultPage extends Page<Result> {
+  held: { open: number; mayBeCritical: number };
+}

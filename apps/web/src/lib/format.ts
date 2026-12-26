@@ -14,3 +14,23 @@ export const formatDate = (iso: string) =>
 
 export const formatNhsNumber = (digits: string) =>
   digits.replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3");
+
+const number = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 2 });
+
+export const formatValue = (result: {
+  comparator: string;
+  value: number;
+  unit: string;
+}) => `${result.comparator}${number.format(result.value)} ${result.unit}`;
+
+export function formatRange({
+  low,
+  high,
+}: {
+  low: number | null;
+  high: number | null;
+}) {
+  if (low === null) return `up to ${high}`;
+  if (high === null) return `${low} or more`;
+  return `${low} to ${high}`;
+}
